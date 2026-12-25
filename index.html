@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dart · Builder</title>
+  <style>
+    :root {
+      --bg: #070707;
+      --ink: #f3f3f3;
+      --muted: #a6a6a6;
+      --line: rgba(255,255,255,.14);
+      --glass: rgba(255,255,255,.05);
+      --mono: "JetBrains Mono", "Space Mono", ui-monospace, monospace;
+      --display: Syne, "Space Grotesk", sans-serif;
+      --serif: "Instrument Serif", Georgia, serif;
+      --accent: #6fe3ff;
+      --accent2: #b9a6ff;
+      --str: #9be7a8;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Instrument Sans", Inter, sans-serif;
+      overflow-x: hidden;
+    }
+    canvas#stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .glow {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(620px 420px at 82% 8%, rgba(255,255,255,.07), transparent 62%),
+        radial-gradient(520px 380px at 8% 36%, rgba(255,255,255,.045), transparent 62%);
+    }
+    .gridbg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .35;
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 75%);
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { position: relative; z-index: 1; }
+    img { max-width: 100%; }
+
+    nav {
+      position: sticky; top: 14px; z-index: 20;
+      width: min(1120px, calc(100% - 24px));
+      margin: 14px auto 0;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px;
+      padding: 8px 8px 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(10,10,10,.72);
+      backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; }
+    .brand img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,.3); background: #fff; }
+    .brand .path { font-family: var(--mono); font-weight: 400; color: var(--muted); font-size: 13px; }
+    .navlinks { display: flex; gap: 18px; color: var(--muted); font-size: 13px; font-family: var(--mono); }
+    .navlinks a:hover { color: white; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      border-radius: 999px; padding: 10px 16px;
+      background: white; color: #0a0a0a; font-weight: 650; font-size: 14px;
+    }
+    .pill.ghost { background: transparent; color: white; border: 1px solid var(--line); }
+
+    .hero {
+      width: min(1120px, calc(100% - 28px));
+      margin: 26px auto 0;
+      display: grid;
+      grid-template-columns: 1fr 1.02fr;
+      align-items: center;
+      gap: 24px;
+      position: relative;
+    }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: #cfcfcf; font-size: 13px; letter-spacing: .04em;
+      font-family: var(--mono);
+    }
+    .kicker .br { color: var(--accent); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px rgba(111,227,255,.8); }
+    h1 {
+      font-family: var(--display);
+      font-weight: 750;
+      font-size: clamp(52px, 8vw, 100px);
+      line-height: .88;
+      letter-spacing: -.04em;
+      margin: 16px 0 18px;
+    }
+    h1 em {
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      color: #fff;
+    }
+    .cursor {
+      display: inline-block; width: .5ch; height: .78em;
+      background: var(--accent); margin-left: 6px;
+      vertical-align: -.04em;
+      box-shadow: 0 0 14px rgba(111,227,255,.55);
+      animation: blink 1.05s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+    .lead { max-width: 34rem; color: #d2d2d2; font-size: 18px; line-height: 1.55; margin: 0 0 22px; }
+    .cta { display: flex; gap: 10px; flex-wrap: wrap; }
+    .socials { display: flex; gap: 8px; margin-top: 16px; align-items: center; }
+    .iconbtn {
+      width: 42px; height: 42px; border-radius: 50%;
+      display: grid; place-items: center;
+      border: 1px solid var(--line);
+      background: var(--glass);
+      font-family: var(--mono);
+    }
+    .socials .handle { font-family: var(--mono); color: var(--muted); font-size: 13px; margin-left: 4px; }
+
+    /* hero stage: profile + terminal */
+    .stage { position: relative; height: 600px; }
+    .orbit {
+      position: absolute; left: 52%; top: 50%;
+      width: 330px; height: 330px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+    }
+    .ring2 {
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      border: 1px dashed rgba(255,255,255,.2);
+      animation: spin 40s linear infinite reverse;
+    }
+    .ring {
+      position: absolute; inset: 22px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,.55);
+      box-shadow: 0 0 40px rgba(255,255,255,.12), inset 0 0 40px rgba(255,255,255,.06);
+    }
+    .ring::after {
+      content: ""; position: absolute; inset: -6px; border-radius: 50%;
+      border: 2px solid transparent; border-top-color: #fff; border-right-color: rgba(255,255,255,.4);
+      animation: spin 9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .term {
+      position: absolute; left: 0; top: 150px;
+      width: 78%;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.2);
+      background: rgba(14,14,14,.92);
+      box-shadow: 0 30px 70px rgba(0,0,0,.6);
+      overflow: hidden;
+      z-index: 3;
+      font-family: var(--mono);
+    }
+    .term .bar {
+      display: flex; align-items: center; gap: 7px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+    }
+    .term .bar i { width: 10px; height: 10px; border-radius: 50%; border: 0; display: block; background: #3a3a3a; }
+    .term .bar i:nth-child(1) { background: #ff5f57; }
+    .term .bar i:nth-child(2) { background: #febc2e; }
+    .term .bar i:nth-child(3) { background: #28c840; }
+    .term .bar span { margin-left: 8px; color: var(--muted); font-size: 12px; }
+    .term pre {
+      margin: 0; padding: 14px 16px 16px;
+      font: 13px/1.75 var(--mono);
+      color: #e6e6e6;
+      white-space: pre-wrap;
+    }
+    .term .p { color: var(--str); }
+    .term .c { color: #8d8d8d; }
+    .term .k { color: var(--accent); font-weight: 600; }
+    .term .cursor { height: .9em; width: .55em; }
+
+    .pfpwrap {
+      position: absolute; right: 0; top: 26px;
+      width: 190px; z-index: 4;
+      animation: bob 5.5s ease-in-out infinite;
+    }
+    .pfpwrap img {
+      width: 100%; aspect-ratio: 1; border-radius: 50%;
+      border: 3px solid #fff; background: #fff; display: block;
+      box-shadow: 0 20px 50px rgba(0,0,0,.6);
+    }
+    .pfpwrap .tag {
+      position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%);
+      white-space: nowrap;
+      font: 12px var(--mono);
+      background: #fff; color: #0a0a0a;
+      padding: 4px 10px; border-radius: 999px;
+    }
+    @keyframes bob { 50% { transform: translateY(-10px); } }
+
+    .chips, .quotes { display: contents; }
+    .float {
+      position: absolute;
+      z-index: 5;
+      padding: 9px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.2);
+      background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.04));
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.22);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .08em;
+      animation: drift 6s ease-in-out infinite;
+    }
+    .float b { display: block; font-size: 10px; color: var(--accent); font-weight: 500; letter-spacing: .12em; }
+    .f1 { left: 0; top: 34px; animation-delay: -1s; }
+    .f2 { left: 30%; top: 4px; animation-delay: -2.4s; }
+    .f3 { right: 2%; bottom: 150px; animation-delay: -3.2s; }
+    .f4 { left: 4%; bottom: 34px; animation-delay: -.6s; }
+    .rq {
+      position: absolute; z-index: 6;
+      width: 176px;
+      padding: 4px;
+      border-radius: 14px;
+      background: #0d0d14;
+      border: 1px solid rgba(255,255,255,.22);
+      box-shadow: 0 16px 40px rgba(0,0,0,.5);
+      animation: drift 7s ease-in-out infinite;
+    }
+    .rq img { display: block; width: 100%; height: auto; border-radius: 10px; }
+    .rq1 { right: 0; bottom: 40px; animation-delay: -2s; }
+    .rq2 { left: 30%; bottom: 96px; }
+    @keyframes drift {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50% { transform: translateY(-12px) rotate(1.5deg); }
+    }
+
+    /* logos */
+    .logos { margin: 34px 0 0; border-block: 1px solid var(--line); background: rgba(255,255,255,.02); }
+    .logos .cap {
+      width: min(1120px, calc(100% - 28px)); margin: 0 auto;
+      padding: 14px 0 0; font: 12px var(--mono); color: var(--muted); letter-spacing: .12em; text-transform: uppercase;
+    }
+    .marquee { overflow: hidden; }
+    .track {
+      display: flex; gap: 14px; width: max-content;
+      padding: 14px 0 18px;
+      animation: slide 38s linear infinite;
+    }
+    .lg {
+      display: flex; align-items: center; gap: 10px;
+      padding: 6px 16px 6px 6px;
+      border: 1px solid var(--line); border-radius: 999px;
+      background: rgba(255,255,255,.03);
+      white-space: nowrap;
+      font-family: var(--display); font-size: 15px; letter-spacing: .02em;
+    }
+    .lg img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,.22); }
+    @keyframes slide { to { transform: translateX(-50%); } }
+
+    section { width: min(1120px, calc(100% - 28px)); margin: 0 auto; padding: 76px 0 10px; }
+    .label { color: #c8c8c8; font: 13px var(--mono); letter-spacing: .08em; }
+    .label::before { content: "// "; color: var(--accent); opacity: .85; }
+    h2 {
+      font-family: var(--display);
+      font-size: clamp(36px, 6vw, 66px);
+      line-height: .95;
+      letter-spacing: -.03em;
+      margin: 10px 0 24px;
+    }
+    h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; color: #fff; }
+
+    /* niches + reviews side by side */
+    .nichegrid { display: grid; grid-template-columns: .95fr 1.05fr; gap: 18px; align-items: stretch; }
+    .areas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .area {
+      min-height: 150px;
+      padding: 18px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+    }
+    .area .ico {
+      display: inline-block;
+      font: 13px var(--mono); color: var(--accent);
+      padding: 5px 9px; border-radius: 8px;
+      border: 1px solid var(--line); background: rgba(255,255,255,.05);
+    }
+    .area strong { font-family: var(--display); font-size: 22px; display: block; margin-top: 18px; }
+    .area p { color: var(--muted); margin: 6px 0 0; font-size: 14px; }
+
+    .reviews {
+      position: relative;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      padding: 18px;
+      background:
+        radial-gradient(400px 200px at 100% 0%, rgba(255,255,255,.06), transparent 60%),
+        rgba(255,255,255,.025);
+    }
+    .reviews .rh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+    .reviews .rh span { font: 12px var(--mono); color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+    .rgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .rev {
+      margin: 0;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #101010;
+      display: flex; flex-direction: column; gap: 8px;
+      animation: drift 8s ease-in-out infinite;
+    }
+    .rev:nth-child(2n) { animation-delay: -3s; }
+    .rev:nth-child(3n) { animation-delay: -5s; }
+    .rev .top { display: flex; justify-content: space-between; font: 11px var(--mono); color: #8a8a8a; }
+    .rev { padding: 8px; gap: 6px; }
+    .rev .shot {
+      flex: 1;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 10px; overflow: hidden;
+      background: #0b0b12;
+    }
+    .rev .shot img { width: 100%; height: auto; display: block; border-radius: 10px; }
+    .rev .top span:first-child { color: var(--accent); opacity: .8; }
+
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .filters button {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: #ddd;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font: 13px var(--mono);
+      cursor: pointer;
+    }
+    .filters button.on { background: white; color: #111; border-color: white; }
+
+    .shelves { display: grid; gap: 14px; perspective: 1200px; }
+    .shelf {
+      display: grid;
+      grid-template-columns: 34px 68px 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 16px 18px 16px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      transition: transform .25s ease, border-color .25s ease;
+      box-shadow: 0 16px 0 -12px rgba(255,255,255,.08), 0 28px 40px rgba(0,0,0,.25);
+    }
+    .shelf:hover { transform: translateY(-4px) rotateX(4deg); border-color: rgba(255,255,255,.3); }
+    .shelf.hide { display: none; }
+    .num { font-family: var(--mono); color: #8a8a8a; font-size: 13px; }
+    .badge {
+      width: 64px; height: 64px; border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.18);
+      background: #111;
+    }
+    .badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .shelf h3 { margin: 0; font-family: var(--display); font-size: 23px; }
+    .meta { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .shelf p { margin: 8px 0 0; color: #dcdcdc; }
+    .tag {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font: 12px var(--mono);
+      color: #e6e6e6;
+      white-space: nowrap;
+    }
+
+    /* proof */
+    .showcase { display: grid; grid-template-columns: 1.35fr .65fr; gap: 14px; align-items: start; }
+    .monitor {
+      border-radius: 24px;
+      padding: 12px;
+      background: linear-gradient(180deg, #262626, #101010);
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 30px 80px rgba(0,0,0,.45);
+    }
+    .monitor .bar { display: flex; gap: 7px; padding: 2px 4px 10px; align-items: center; }
+    .monitor .bar i { width: 10px; height: 10px; border-radius: 50%; border: 0; display: block; background: #3a3a3a; }
+    .monitor .bar i:nth-child(1) { background: #ff5f57; }
+    .monitor .bar i:nth-child(2) { background: #febc2e; }
+    .monitor .bar i:nth-child(3) { background: #28c840; }
+    .monitor .bar span { margin-left: 8px; font: 12px var(--mono); color: #bdbdbd; }
+    .screen { border-radius: 14px; overflow: hidden; background: #000; border: 1px solid rgba(255,255,255,.1); }
+    .screen img { width: 100%; display: block; filter: grayscale(1); }
+    .codecard {
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      background: #0d0d0d;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      font-family: var(--mono);
+    }
+    .codecard .bar { display: flex; gap: 7px; padding: 12px; border-bottom: 1px solid var(--line); align-items: center; }
+    .codecard .bar i { width: 10px; height: 10px; border-radius: 50%; border: 0; display: block; background: #3a3a3a; }
+    .codecard .bar i:nth-child(1) { background: #ff5f57; }
+    .codecard .bar i:nth-child(2) { background: #febc2e; }
+    .codecard .bar i:nth-child(3) { background: #28c840; }
+    .codecard .bar span { margin-left: 8px; font-size: 12px; color: var(--muted); }
+    .codecard pre { margin: 0; padding: 16px; font: 13px/1.8 var(--mono); color: #e4e4e4; white-space: pre-wrap; flex: 1; }
+    .codecard .c { color: #8a8a8a; }
+    .codecard .k { color: var(--accent2); font-weight: 600; }
+    .codecard .s { color: var(--str); }
+    .term .s { color: #f2d38a; }
+    .banner2 {
+      margin-top: 14px;
+      border-radius: 20px; overflow: hidden;
+      border: 1px solid var(--line);
+      position: relative;
+    }
+    .banner2 img { width: 100%; display: block; filter: grayscale(1); }
+    .banner2 .cap {
+      position: absolute; left: 12px; bottom: 12px;
+      padding: 7px 10px; border-radius: 10px;
+      background: rgba(0,0,0,.6); backdrop-filter: blur(8px);
+      font: 12px var(--mono);
+    }
+
+    .writes { display: grid; grid-template-columns: 1.2fr .8fr; gap: 14px; }
+    .write {
+      padding: 22px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.035);
+      min-height: 170px;
+    }
+    .write.big { grid-row: span 2; background:
+      radial-gradient(circle at 90% 0%, rgba(255,255,255,.09), transparent 45%),
+      rgba(255,255,255,.035); }
+    .write .meta { font-family: var(--mono); font-size: 12px; }
+    .write h3 { font-family: var(--serif); font-weight: 400; font-size: 34px; margin: 8px 0; }
+    .write p { color: #d6d6d6; margin: 0; }
+
+    .about { display: grid; grid-template-columns: .8fr 1.2fr; gap: 18px; align-items: stretch; }
+    .portrait {
+      border-radius: 26px; overflow: hidden; border: 1px solid var(--line);
+      min-height: 280px; position: relative; background: #fff;
+    }
+    .portrait img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1); }
+    .panel {
+      border-radius: 26px; padding: 28px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+    }
+    .panel p { color: #dcdcdc; font-size: 18px; line-height: 1.55; }
+
+    footer {
+      width: min(1120px, calc(100% - 28px));
+      margin: 40px auto 40px;
+      padding: 28px;
+      border-radius: 26px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.035);
+      display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap;
+    }
+    footer strong { font-family: var(--display); font-size: 28px; }
+    footer .meta { font-family: var(--mono); font-size: 13px; }
+
+    @media (max-width: 900px) {
+      .navlinks { display: none; }
+      .brand .path { display: none; }
+      .hero, .nichegrid, .showcase, .writes, .about { grid-template-columns: 1fr; }
+      .hero { padding-top: 14px; }
+      h1 { font-size: 62px; }
+      .stage { height: auto; margin-top: 10px; display: flex; flex-direction: column; gap: 12px; }
+      .orbit { display: none; }
+      .pfpwrap { position: relative; right: auto; top: auto; width: 132px; margin: 0 auto 4px; }
+      .term { position: relative; left: auto; top: auto; width: 100%; }
+      .term pre { font-size: 12.5px; padding: 12px 14px 14px; white-space: pre; }
+      .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .quotes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .float, .rq { position: relative !important; left: auto !important; right: auto !important; top: auto !important; bottom: auto !important; animation: none; }
+      .float { text-align: center; }
+      .rq { max-width: none; }
+      .stage .float, .stage .rq { translate: none !important; }
+      .shelf { grid-template-columns: 56px 1fr; gap: 12px; }
+      .shelf .num, .shelf .tag { display: none; }
+      .badge { width: 56px; height: 56px; border-radius: 15px; }
+      .shelf h3 { font-size: 20px; }
+      .write.big { grid-row: auto; }
+      .areas { grid-template-columns: 1fr 1fr; }
+      .area { min-height: 0; padding: 14px; }
+      .reviews { padding: 14px; }
+    }
+    @media (max-width: 380px) {
+      .rgrid { gap: 8px; }
+      .rev { padding: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stars"></canvas>
+  <div class="glow"></div>
+  <div class="gridbg"></div>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#top"><img src="assets/pfp.jpg" alt=""><span>Dart</span><span class="path">~/builder</span></a>
+      <div class="navlinks">
+        <a href="#build">build</a>
+        <a href="#work">work</a>
+        <a href="#proof">proof</a>
+        <a href="#writing">writing</a>
+        <a href="#about">about</a>
+      </div>
+      <a class="pill" href="https://x.com/bigd0x">Follow on X</a>
+    </nav>
+
+    <header class="hero" id="top">
+      <div>
+        <div class="kicker"><span class="dot"></span><span><span class="br">&lt;</span>community · growth · writing<span class="br">/&gt;</span></span></div>
+        <h1>Hey, I'm<br>Dart.<br><em>I build.</em><span class="cursor" aria-hidden="true"></span></h1>
+        <p class="lead">I build communities, growth systems, and clear writing for the projects I contribute to. Lately that work sits next to AI agents, research, and motion.</p>
+        <div class="cta">
+          <a class="pill" href="#work">See my work</a>
+          <a class="pill ghost" href="https://t.me/dartdontmiss">Proof of contribution</a>
+        </div>
+        <div class="socials">
+          <a class="iconbtn" href="https://x.com/bigd0x" aria-label="X">𝕏</a>
+          <a class="iconbtn" href="https://t.me/dartdontmiss" aria-label="Telegram">✈</a>
+          <span class="handle">@bigd0x · t.me/dartdontmiss</span>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="orbit"><div class="ring2"></div><div class="ring"></div></div>
+        <div class="term">
+          <div class="bar"><i></i><i></i><i></i><span>dart@builder: ~/work</span></div>
+          <pre><span class="c">// what I build</span>
+<span class="p">$</span> cat builder.json
+{
+  <span class="k">"community"</span>: "<span class="s">moderation</span>",
+  <span class="k">"growth"</span>: "<span class="s">raids, X posts</span>",
+  <span class="k">"writing"</span>: "<span class="s">explainers</span>",
+  <span class="k">"ai"</span>: "<span class="s">research, motion</span>"
+}
+<span class="p">$</span> open proof/
+<span class="c">t.me/dartdontmiss</span>
+<span class="p">$</span> <span class="cursor" aria-hidden="true"></span></pre>
+        </div>
+        <div class="pfpwrap"><img src="assets/pfp.jpg" alt="Dart's profile picture"><span class="tag">@bigd0x</span></div>
+        <div class="chips">
+          <div class="float f1"><b>&lt;focus&gt;</b>AI</div>
+          <div class="float f2"><b>&lt;craft&gt;</b>MOTION</div>
+          <div class="float f3"><b>&lt;lens&gt;</b>RESEARCH</div>
+          <div class="float f4"><b>&lt;home&gt;</b>COMMUNITY</div>
+        </div>
+        <div class="quotes">
+          <div class="rq rq1"><img src="assets/reviews/review_04.png" alt="Dev review screenshot: Love your energy, Dart. Thanks!"></div>
+          <div class="rq rq2"><img src="assets/reviews/review_05.png" alt="Dev review screenshot: thank you :) keep up your good work"></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="logos">
+      <div class="cap">// projects I worked with</div>
+      <div class="marquee" aria-label="Projects Dart worked with">
+        <div class="track" id="logotrack"></div>
+      </div>
+    </div>
+
+    <section id="build">
+      <div class="label">what I build</div>
+      <h2>Four lanes.<br><em>One builder.</em></h2>
+      <div class="nichegrid">
+        <div class="areas">
+          <article class="area"><span class="ico">&lt;ai /&gt;</span><strong>AI</strong><p>Insights on AI agents, and work moving toward that niche.</p></article>
+          <article class="area"><span class="ico">&lt;motion /&gt;</span><strong>Motion</strong><p>AI for motion design video, plus graphics for projects.</p></article>
+          <article class="area"><span class="ico">&lt;research /&gt;</span><strong>Research</strong><p>Research with AI, and explainers written in plain words.</p></article>
+          <article class="area"><span class="ico">&lt;community /&gt;</span><strong>Community</strong><p>Activation, moderation, raids, and keeping people around.</p></article>
+        </div>
+        <div class="reviews" id="reviews">
+          <div class="rh"><span>{ dev reviews }</span><span>from the proof channel</span></div>
+          <div class="rgrid">
+            <figure class="rev"><div class="top"><span>review_01</span><span>photo</span></div><div class="shot"><img src="assets/reviews/review_01.png" alt="Dev review screenshot: Its all good, appreciate your work and effort mate - thought you&#x27;ve handled questions brilliantly"></div></figure>
+            <figure class="rev"><div class="top"><span>review_02</span><span>photo</span></div><div class="shot"><img src="assets/reviews/review_02.png" alt="Dev review screenshot: Btw, thank you for your support as well, you are great at what you do and great at community engagement"></div></figure>
+            <figure class="rev"><div class="top"><span>review_03</span><span>photo</span></div><div class="shot"><img src="assets/reviews/review_03.png" alt="Dev review screenshot: Great job in the official....I know its been dead in there recently but we&#x27;ll get some activity going!!"></div></figure>
+            <figure class="rev"><div class="top"><span>review_04</span><span>photo</span></div><div class="shot"><img src="assets/reviews/review_04.png" alt="Dev review screenshot: Love your energy, Dart. Thanks!"></div></figure>
+            <figure class="rev"><div class="top"><span>review_05</span><span>photo</span></div><div class="shot"><img src="assets/reviews/review_05.png" alt="Dev review screenshot: thank you :) keep up your good work"></div></figure>
+            <figure class="rev"><div class="top"><span>review_06</span><span>photo</span></div><div class="shot"><img src="assets/reviews/review_06.png" alt="Dev review screenshot: I also like how early you guys do it and how many impressions/likes the posts have, it is good"></div></figure>
+            <figure class="rev"><div class="top"><span>review_07</span><span>photo</span></div><div class="shot"><img src="assets/reviews/review_07.png" alt="Dev review screenshot: I appreciate your contributions, mates"></div></figure>
+            <figure class="rev"><div class="top"><span>review_08</span><span>photo</span></div><div class="shot"><img src="assets/reviews/review_08.png" alt="Dev review screenshot: It is awesome, thanks for the support."></div></figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="work">
+      <div class="label">selected work</div>
+      <h2>Projects I<br><em>contributed to.</em></h2>
+      <div class="filters" id="filters">
+        <button class="on" data-filter="all">all</button>
+        <button data-filter="community">community</button>
+        <button data-filter="growth">growth</button>
+      </div>
+      <div class="shelves">
+        <article class="shelf" data-kind="community">
+          <div class="num">01</div>
+          <div class="badge"><img src="assets/logo-mango.png" alt="Mango Network logo"></div>
+          <div>
+            <h3>Mango Network</h3>
+            <div class="meta">Early Contributor / Ambassador · May 2024 to Jun 2024</div>
+            <p>Moderating community chats, onboarding new members, and shilling and awareness posts.</p>
+          </div>
+          <div class="tag">community</div>
+        </article>
+        <article class="shelf" data-kind="growth">
+          <div class="num">02</div>
+          <div class="badge"><img src="assets/logo-stonfi.png" alt="STON.fi logo"></div>
+          <div>
+            <h3>STON.fi</h3>
+            <div class="meta">Contributor / Ambassador · Nov 2024 to Jan 2025</div>
+            <p>Supported community and awareness growth through writing and consistent engagement.</p>
+          </div>
+          <div class="tag">growth</div>
+        </article>
+        <article class="shelf" data-kind="growth">
+          <div class="num">03</div>
+          <div class="badge"><img src="assets/logo-popg.png" alt="POPG logo"></div>
+          <div>
+            <h3>POPG</h3>
+            <div class="meta">Community Contributor &amp; Growth Support · Feb 2025 to Mar 2025</div>
+            <p>Shilling and awareness campaigns on X, project engagement, and raids.</p>
+          </div>
+          <div class="tag">growth</div>
+        </article>
+        <article class="shelf" data-kind="community">
+          <div class="num">04</div>
+          <div class="badge"><img src="assets/logo-yieldra.png" alt="Yieldra Protocol logo"></div>
+          <div>
+            <h3>Aqualis / Yieldra</h3>
+            <div class="meta">Core Community Contributor · Feb 2026 to May 2026</div>
+            <p>Moderation and member support, shilling and raids, engagement content and campaigns.</p>
+          </div>
+          <div class="tag">community</div>
+        </article>
+        <article class="shelf" data-kind="growth">
+          <div class="num">05</div>
+          <div class="badge"><img src="assets/logo-z.png" alt="Z on BNB logo"></div>
+          <div>
+            <h3>Z on BNB</h3>
+            <div class="meta">Shill Director · @Z_OnBNB</div>
+            <p>Admin of the Z Shill Team.</p>
+          </div>
+          <div class="tag">growth</div>
+        </article>
+        <article class="shelf" data-kind="growth">
+          <div class="num">06</div>
+          <div class="badge"><img src="assets/logo-pns.png" alt="Push n Shove logo"></div>
+          <div>
+            <h3>Push n Shove</h3>
+            <div class="meta">Shill Director · @PNS_BNB</div>
+            <p>Admin of the PNS Shill Squad.</p>
+          </div>
+          <div class="tag">growth</div>
+        </article>
+        <article class="shelf" data-kind="community">
+          <div class="num">07</div>
+          <div class="badge"><img src="assets/logo-pnp.png" alt="Predict and Pump logo"></div>
+          <div>
+            <h3>Predict and Pump</h3>
+            <div class="meta">Early Contributor / Admin · @PredictandPump</div>
+            <p>Admin in the PNP exchange chat.</p>
+          </div>
+          <div class="tag">community</div>
+        </article>
+        <article class="shelf" data-kind="community">
+          <div class="num">08</div>
+          <div class="badge"><img src="assets/logo-halley.png" alt="Halley logo"></div>
+          <div>
+            <h3>HalleyDex</h3>
+            <div class="meta">Telegram community</div>
+            <p>Manage the community: topics, moderation, anti-spam, and raid setup.</p>
+          </div>
+          <div class="tag">community</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="proof">
+      <div class="label">proof</div>
+      <h2>The work,<br><em>on display.</em></h2>
+      <div class="showcase">
+        <div class="monitor">
+          <div class="bar"><i></i><i></i><i></i><span>dart.builder / header</span></div>
+          <div class="screen"><img src="assets/header.png" alt="Dart's header with AI, Motion, Research, and Community"></div>
+        </div>
+        <div class="codecard">
+          <div class="bar"><i></i><i></i><i></i><span>builder.ts</span></div>
+          <pre><span class="c">// a builder, in plain words</span>
+<span class="k">const</span> dart = {
+  builds: [
+    "<span class="s">communities</span>",
+    "<span class="s">growth systems</span>",
+    "<span class="s">clear writing</span>",
+  ],
+  uses: ["<span class="s">AI</span>", "<span class="s">research</span>"],
+  makes: ["<span class="s">motion</span>", "<span class="s">graphics</span>"],
+  channels: [
+    "<span class="s">x.com/bigd0x</span>",
+    "<span class="s">t.me/dartdontmiss</span>",
+  ],
+}<span class="cursor" aria-hidden="true"></span></pre>
+        </div>
+      </div>
+      <div class="banner2"><img src="assets/xbanner.jpg" alt="Dart's current X banner"><div class="cap">current X banner · @bigd0x</div></div>
+    </section>
+
+    <section id="writing">
+      <div class="label">writing</div>
+      <h2>Plain words.<br><em>Real explainers.</em></h2>
+      <div class="writes">
+        <article class="write big">
+          <div class="meta">Bolt Liquidity · Explainer article</div>
+          <h3>The Price You See Should Be the Price You Get</h3>
+          <p>A plain explainer on propAMM pricing.</p>
+        </article>
+        <article class="write">
+          <div class="meta">Spout Finance</div>
+          <h3>Testnet feedback</h3>
+          <p>Tested the private testnet, wrote Senior Tranche feedback, and prepared retention-focused marketing ideas.</p>
+        </article>
+        <article class="write">
+          <div class="meta">Stakepoint</div>
+          <h3>Content</h3>
+          <p>Writes content for the project, including posts and graphics.</p>
+        </article>
+        <article class="write">
+          <div class="meta">Liquidity rotation · June 16, 2026</div>
+          <h3>A cycle framework</h3>
+          <p>Majors at a high or a dominance peak, then liquidity into the strongest perps narrative, then that chain's memes, then the next beta chain, then a reset.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="label">background</div>
+      <h2>Where the<br><em>builder comes from.</em></h2>
+      <div class="about">
+        <div class="portrait"><img src="assets/pfp.jpg" alt="Dart's profile picture"></div>
+        <div class="panel">
+          <p>I use AI for motion design video and for research, and my public work is moving toward AI and AI agents.</p>
+          <p>My focus is community activation, narrative direction, and retention, rather than short-term hype. I have spent the past 3 years working across Web3 communities, building the systems, culture, and engagement that keep people around.</p>
+          <div class="cta">
+            <a class="pill" href="https://x.com/bigd0x">X · @bigd0x</a>
+            <a class="pill ghost" href="https://t.me/dartdontmiss">Proof channel</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>
+        <strong>Let's build the community.</strong>
+        <div class="meta">// records of this work are on Dart's Proof of Contribution.</div>
+      </div>
+      <a class="pill" href="https://t.me/dartdontmiss">Open the proof channel</a>
+    </footer>
+  </div>
+  <script>
+    const logos = [
+      ["logo-mango.png", "Mango Network"],
+      ["logo-stonfi.png", "STON.fi"],
+      ["logo-popg.png", "POPG"],
+      ["logo-yieldra.png", "Aqualis / Yieldra"],
+      ["logo-z.png", "Z on BNB"],
+      ["logo-pns.png", "Push n Shove"],
+      ["logo-pnp.png", "Predict and Pump"],
+      ["logo-halley.png", "HalleyDex"],
+      ["logo-bolt.png", "Bolt Liquidity"],
+      ["logo-spout.png", "Spout Finance"],
+      ["logo-stakepoint.png", "Stakepoint"],
+    ];
+    const track = document.getElementById('logotrack');
+    for (let n = 0; n < 2; n++) {
+      for (const [img, name] of logos) {
+        const el = document.createElement('span');
+        el.className = 'lg';
+        el.innerHTML = '<img src="assets/' + img + '" alt="' + name + ' logo"><span>' + name + '</span>';
+        track.appendChild(el);
+      }
+    }
+
+    const canvas = document.getElementById('stars');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    function resize() {
+      canvas.width = innerWidth * devicePixelRatio;
+      canvas.height = innerHeight * devicePixelRatio;
+      canvas.style.width = innerWidth + 'px';
+      canvas.style.height = innerHeight + 'px';
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      stars = Array.from({length: Math.floor(innerWidth * innerHeight / 7000)}, () => ({
+        x: Math.random() * innerWidth,
+        y: Math.random() * innerHeight,
+        r: Math.random() * 1.3 + .2,
+        a: Math.random(),
+        s: Math.random() * .015 + .003
+      }));
+    }
+    function draw() {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      for (const st of stars) {
+        st.a += st.s;
+        const alpha = .25 + Math.abs(Math.sin(st.a)) * .7;
+        ctx.fillStyle = 'rgba(255,255,255,' + alpha + ')';
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+    addEventListener('resize', resize);
+    resize();
+    draw();
+
+    const stage = document.getElementById('stage');
+    stage.addEventListener('pointermove', (e) => {
+      const r = stage.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - .5;
+      const y = (e.clientY - r.top) / r.height - .5;
+      stage.querySelectorAll('.float, .rq').forEach((el, i) => {
+        const d = (i + 1) * 6;
+        el.style.translate = (x * d) + 'px ' + (y * d) + 'px';
+      });
+    });
+
+    document.getElementById('filters').addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      document.querySelectorAll('#filters button').forEach(b => b.classList.toggle('on', b === btn));
+      const f = btn.dataset.filter;
+      document.querySelectorAll('.shelf').forEach(card => {
+        card.classList.toggle('hide', f !== 'all' && card.dataset.kind !== f);
+      });
+    });
+  </script>
+</body>
+</html>

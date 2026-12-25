@@ -462,6 +462,46 @@
     footer strong { font-family: var(--display); font-size: 28px; }
     footer .meta { font-family: var(--mono); font-size: 13px; }
 
+
+    /* contact */
+    .contact {
+      border-radius: 26px;
+      padding: 28px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+    }
+    .contact p { color: #dcdcdc; font-size: 18px; line-height: 1.55; margin: 0 0 18px; max-width: 36rem; }
+    .contact .ways { display: grid; gap: 12px; }
+    .way {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.03);
+    }
+    .way strong { display: block; font-family: var(--display); font-size: 20px; }
+    .way span { display: block; margin-top: 4px; color: var(--muted); font: 13px var(--mono); }
+    .way .go { font: 13px var(--mono); color: var(--accent); white-space: nowrap; }
+
+
+    /* motion videos */
+    .motionintro { color: var(--muted); font-size: 17px; line-height: 1.55; margin: -8px 0 22px; max-width: 40rem; }
+    .mgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .mcard {
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .mhead { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+    .mhead .mlogo { width: 46px; height: 46px; border-radius: 13px; overflow: hidden; border: 1px solid rgba(255,255,255,.22); flex: none; background: #000; }
+    .mhead .mlogo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mhead h3 { margin: 0; font-family: var(--display); font-size: 21px; letter-spacing: -.01em; }
+    .mhead .mkind { display: block; margin-top: 2px; color: var(--muted); font: 12px var(--mono); }
+    .mhead .mx { margin-left: auto; font: 12px var(--mono); color: var(--accent); white-space: nowrap; }
+    .mcard video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-top: 1px solid var(--line); }
+
     @media (max-width: 900px) {
       .navlinks { display: none; }
       .brand .path { display: none; }
@@ -484,6 +524,7 @@
       .badge { width: 56px; height: 56px; border-radius: 15px; }
       .shelf h3 { font-size: 20px; }
       .write.big { grid-row: auto; }
+      .mgrid { grid-template-columns: 1fr; }
       .areas { grid-template-columns: 1fr 1fr; }
       .area { min-height: 0; padding: 14px; }
       .reviews { padding: 14px; }
@@ -507,9 +548,11 @@
       <div class="navlinks">
         <a href="#build">build</a>
         <a href="#work">work</a>
+        <a href="#motion">motion</a>
         <a href="#proof">proof</a>
         <a href="#writing">writing</a>
         <a href="#about">about</a>
+        <a href="#contact">contact</a>
       </div>
       <a class="pill" href="https://x.com/bigd0x">Follow on X</a>
     </nav>
@@ -521,7 +564,7 @@
         <p class="lead">I build communities, growth systems, and clear writing for the projects I contribute to. Lately that work sits next to AI agents, research, and motion.</p>
         <div class="cta">
           <a class="pill" href="#work">See my work</a>
-          <a class="pill ghost" href="https://t.me/dartdontmiss">Proof of contribution</a>
+          <a class="pill ghost" href="#contact">Contact me</a>
         </div>
         <div class="socials">
           <a class="iconbtn" href="https://x.com/bigd0x" aria-label="X">𝕏</a>
@@ -560,8 +603,8 @@
     </header>
 
     <div class="logos">
-      <div class="cap">// projects I worked with</div>
-      <div class="marquee" aria-label="Projects Dart worked with">
+      <div class="cap">// projects I contributed to</div>
+      <div class="marquee" aria-label="Projects Dart contributed to">
         <div class="track" id="logotrack"></div>
       </div>
     </div>
@@ -684,6 +727,74 @@
       </div>
     </section>
 
+    <section id="motion">
+      <div class="label">motion</div>
+      <h2>Motion videos<br><em>I made for projects.</em></h2>
+      <p class="motionintro">Short motion videos I made for projects and posted on X. Each one is shown with the project's logo.</p>
+      <div class="mgrid">
+        <article class="mcard">
+          <div class="mhead">
+            <span class="mlogo"><img src="assets/logo-bolt.png" alt="Bolt Liquidity logo"></span>
+            <div><h3>Bolt Liquidity</h3><span class="mkind">Motion video</span></div>
+            <a class="mx" href="https://x.com/bigd0x/status/2128264843157250165">on X →</a>
+          </div>
+          <video controls playsinline preload="metadata" poster="assets/posters/bolt.jpg" aria-label="Bolt Liquidity motion video">
+            <source src="assets/videos/bolt.mp4" type="video/mp4">
+          </video>
+        </article>
+        <article class="mcard">
+          <div class="mhead">
+            <span class="mlogo"><img src="assets/logo-spout.png" alt="Spout Finance logo"></span>
+            <div><h3>Spout Finance</h3><span class="mkind">Motion video</span></div>
+            <a class="mx" href="https://x.com/bigd0x/status/2128757105364554163">on X →</a>
+          </div>
+          <video controls playsinline preload="metadata" poster="assets/posters/spout.jpg" aria-label="Spout Finance motion video">
+            <source src="assets/videos/spout.mp4" type="video/mp4">
+          </video>
+        </article>
+        <article class="mcard">
+          <div class="mhead">
+            <span class="mlogo"><img src="assets/logo-stakepoint.png" alt="Stakepoint logo"></span>
+            <div><h3>Stakepoint</h3><span class="mkind">Motion video</span></div>
+            <a class="mx" href="https://x.com/bigd0x/status/2131081574485737482">on X →</a>
+          </div>
+          <video controls playsinline preload="metadata" poster="assets/posters/stakepoint.jpg" aria-label="Stakepoint motion video">
+            <source src="assets/videos/stakepoint.mp4" type="video/mp4">
+          </video>
+        </article>
+        <article class="mcard">
+          <div class="mhead">
+            <span class="mlogo"><img src="assets/logo-halley.png" alt="Halley logo"></span>
+            <div><h3>Halley</h3><span class="mkind">Motion video</span></div>
+            <a class="mx" href="https://x.com/bigd0x/status/2132847215894814806">on X →</a>
+          </div>
+          <video controls playsinline preload="metadata" poster="assets/posters/halley.jpg" aria-label="Halley motion video">
+            <source src="assets/videos/halley.mp4" type="video/mp4">
+          </video>
+        </article>
+        <article class="mcard">
+          <div class="mhead">
+            <span class="mlogo"><img src="assets/logo-tab.png" alt="tab.markets logo"></span>
+            <div><h3>tab.markets</h3><span class="mkind">Motion video</span></div>
+            <a class="mx" href="https://x.com/bigd0x/status/2133907508045414767">on X →</a>
+          </div>
+          <video controls playsinline preload="metadata" poster="assets/posters/tab.jpg" aria-label="tab.markets motion video">
+            <source src="assets/videos/tab.mp4" type="video/mp4">
+          </video>
+        </article>
+        <article class="mcard">
+          <div class="mhead">
+            <span class="mlogo"><img src="assets/logo-entropy.png" alt="Entropy logo"></span>
+            <div><h3>Entropy</h3><span class="mkind">Motion video</span></div>
+            <a class="mx" href="https://x.com/bigd0x/status/2126334234222838218">on X →</a>
+          </div>
+          <video controls playsinline preload="metadata" poster="assets/posters/entropy.jpg" aria-label="Entropy motion video">
+            <source src="assets/videos/entropy.mp4" type="video/mp4">
+          </video>
+        </article>
+      </div>
+    </section>
+
     <section id="proof">
       <div class="label">proof</div>
       <h2>The work,<br><em>on display.</em></h2>
@@ -756,12 +867,30 @@
       </div>
     </section>
 
+
+    <section id="contact">
+      <div class="label">contact</div>
+      <h2>Want to<br><em>work together?</em></h2>
+      <div class="contact">
+        <p>Message me on X if you want to talk about community, growth, or writing.</p>
+        <div class="ways">
+          <a class="way" href="https://x.com/bigd0x">
+            <div>
+              <strong>Message me on X</strong>
+              <span>@bigd0x</span>
+            </div>
+            <span class="go">open →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
     <footer>
       <div>
         <strong>Let's build the community.</strong>
-        <div class="meta">// records of this work are on Dart's Proof of Contribution.</div>
+        <div class="meta">// reach me on X · @bigd0x</div>
       </div>
-      <a class="pill" href="https://t.me/dartdontmiss">Open the proof channel</a>
+      <a class="pill" href="#contact">Contact me</a>
     </footer>
   </div>
   <script>

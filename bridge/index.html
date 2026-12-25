@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bridge All (preview)</title>
+<style>
+  :root{
+    --bg:#f4f4f2; --card:#ffffff; --ink:#111111; --muted:#6b6b6b; --line:#e3e3df;
+    --soft:#ececea; --accent:#1f7a4d; --accent-soft:#e6f2eb; --warn:#8a5a00; --warn-soft:#fbf1dc;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;font-size:16px;line-height:1.4}
+  .app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:96px}
+  .banner{background:var(--ink);color:#fff;font-size:12.5px;text-align:center;padding:8px 12px;letter-spacing:.01em}
+  .banner b{font-weight:600}
+  header{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 6px}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+  .mark{width:28px;height:28px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:14px}
+  .pill{font-size:11.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 9px;color:var(--muted)}
+  .steps{display:flex;gap:6px;padding:10px 18px 4px}
+  .steps i{flex:1;height:3px;border-radius:3px;background:var(--line)}
+  .steps i.on{background:var(--ink)}
+  main{padding:8px 18px}
+  h1{font-size:24px;line-height:1.2;letter-spacing:-.02em;margin:10px 0 6px}
+  .sub{color:var(--muted);font-size:14.5px;margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+  .row{display:flex;align-items:center;gap:12px}
+  .chain{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;
+    background:var(--soft);color:var(--ink);border:1px solid var(--line);flex:none}
+  .chain.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .grow{flex:1;min-width:0}
+  .name{font-weight:600;font-size:15.5px}
+  .meta{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .toggle{border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:600;cursor:pointer}
+  .toggle.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;
+    color:var(--warn);background:var(--warn-soft);border-radius:6px;padding:2px 6px;vertical-align:middle}
+  .total{background:var(--ink);color:#fff;border-radius:18px;padding:18px;margin-bottom:12px}
+  .total .lbl{font-size:13px;color:#bdbdbd}
+  .total .amt{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:2px 0 4px}
+  .total .small{font-size:12.5px;color:#bdbdbd}
+  .sec{font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:16px 2px 8px}
+  .asset{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .asset:last-child{border-bottom:0}
+  .tok{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;position:relative}
+  .tok .c{position:absolute;right:-3px;bottom:-3px;width:15px;height:15px;border-radius:50%;background:var(--ink);color:#fff;font-size:8px;display:grid;place-items:center;border:2px solid #fff}
+  .right{text-align:right}
+  .right .v{font-weight:600;font-size:15px}
+  .right .u{color:var(--muted);font-size:12.5px}
+  .opt{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px;background:#fff;cursor:pointer}
+  .opt.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+  .radio{width:20px;height:20px;border-radius:50%;border:2px solid #bdbdbd;flex:none;display:grid;place-items:center}
+  .opt.sel .radio{border-color:var(--ink)}
+  .opt.sel .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--ink)}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cmp .box{border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+  .cmp .box.good{border-color:var(--accent);background:var(--accent-soft)}
+  .cmp .k{font-size:12.5px;color:var(--muted)}
+  .cmp .n{font-size:19px;font-weight:700;margin-top:1px}
+  .cmp .box.good .n{color:var(--accent)}
+  .note{font-size:12.5px;color:var(--muted);margin-top:9px}
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+  .kv:last-child{border-bottom:0}
+  .kv .k{color:var(--muted)}
+  .kv .v{font-weight:600;text-align:right}
+  .kv.big .v{font-size:18px}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(to top,var(--bg) 70%,rgba(244,244,242,0));padding:14px 18px calc(16px + env(safe-area-inset-bottom))}
+  .bar .inner{max-width:394px;margin:0 auto;display:flex;gap:10px}
+  button.primary{flex:1;background:var(--ink);color:#fff;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:600;cursor:pointer}
+  button.primary:disabled{background:#c9c9c5;cursor:default}
+  button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:15px 18px;font-size:16px;font-weight:600;cursor:pointer}
+  .ok{width:64px;height:64px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin:18px auto 6px;font-size:30px}
+  .center{text-align:center}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{font-size:12px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 9px}
+  .hide{display:none}
+  @media (max-height: 900px){
+    .opt{padding:10px 13px;margin-bottom:8px}
+    .card{margin-bottom:10px}
+    h1{margin-top:6px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="banner"><b>Preview</b> · demo data only · no wallet is connected and no funds move</div>
+  <header>
+    <div class="logo"><span class="mark">⇄</span> Bridge All</div>
+    <span class="pill" id="connPill">0 chains connected</span>
+  </header>
+  <div class="steps"><i id="s1"></i><i id="s2"></i><i id="s3"></i><i id="s4"></i><i id="s5"></i></div>
+  <main id="view"></main>
+</div>
+<div class="bar"><div class="inner" id="actions"></div></div>
+
+<script>
+// ---------- Example data (made up for this preview) ----------
+const CHAINS = [
+  {id:"eth",  name:"Ethereum",  short:"ETH", wallet:"0x7a3f…c21e", dark:true},
+  {id:"base", name:"Base",      short:"B",   wallet:"0x7a3f…c21e"},
+  {id:"arb",  name:"Arbitrum",  short:"ARB", wallet:"0x7a3f…c21e"},
+  {id:"sol",  name:"Solana",    short:"SOL", wallet:"9xQe…4kLp", dark:true},
+  {id:"bnb",  name:"BNB Chain", short:"BNB", wallet:"0x7a3f…c21e"},
+  {id:"poly", name:"Polygon",   short:"POL", wallet:"0x7a3f…c21e"},
+];
+const HOLDINGS = [
+  {chain:"eth",  sym:"ETH",  amt:0.42,   usd:1260.00},
+  {chain:"eth",  sym:"LINK", amt:38,     usd:494.00},
+  {chain:"base", sym:"ETH",  amt:0.18,   usd:540.00},
+  {chain:"base", sym:"USDC", amt:95,     usd:95.00},
+  {chain:"arb",  sym:"ARB",  amt:420,    usd:210.00},
+  {chain:"arb",  sym:"ETH",  amt:0.05,   usd:150.00},
+  {chain:"sol",  sym:"SOL",  amt:6.4,    usd:890.00},
+  {chain:"sol",  sym:"JUP",  amt:150,    usd:112.50},
+  {chain:"bnb",  sym:"BNB",  amt:1.2,    usd:720.00},
+  {chain:"poly", sym:"POL",  amt:800,    usd:160.00},
+];
+// Illustrative fee assumptions, NOT live quotes
+const FEE = { separatePerChain: 4.80, separateSwapPct: 0.003, allPct: 0.0025, allFlat: 1.20 };
+
+const state = { step: 1, connected: new Set(), target: "USDC" };
+const money = n => "$" + n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const chainOf = id => CHAINS.find(c=>c.id===id);
+
+function holdings(){ return HOLDINGS.filter(h=>state.connected.has(h.chain)); }
+function total(){ return holdings().reduce((s,h)=>s+h.usd,0); }
+function fees(){
+  const t = total(), n = state.connected.size;
+  const separate = n*FEE.separatePerChain + t*FEE.separateSwapPct;
+  const all = FEE.allFlat + t*FEE.allPct;
+  return {separate, all, saved: Math.max(0, separate-all)};
+}
+function targetLabel(){ return state.target === "USD" ? "Dollars (USD)" : state.target; }
+
+function setSteps(){
+  for(let i=1;i<=5;i++) document.getElementById("s"+i).className = i<=state.step ? "on" : "";
+  const n = state.connected.size;
+  document.getElementById("connPill").textContent = n + (n===1?" chain":" chains") + " connected";
+}
+
+// ---------- Screens ----------
+function screenConnect(){
+  const rows = CHAINS.map(c=>{
+    const on = state.connected.has(c.id);
+    const count = HOLDINGS.filter(h=>h.chain===c.id).length;
+    return `<div class="card row">
+      <div class="chain ${c.dark?"dark":""}">${c.short}</div>
+      <div class="grow"><div class="name">${c.name}</div>
+        <div class="meta">${on ? "Demo wallet " + c.wallet + " · " + count + " tokens" : "Not connected"}</div></div>
+      <button class="toggle ${on?"on":""}" data-chain="${c.id}">${on?"✓ Connected":"Connect"}</button>
+    </div>`;
+  }).join("");
+  return `<h1>Connect your chains</h1>
+    <p class="sub">Pick the chains you hold crypto on. They all show up in one place. <span class="tag">demo</span></p>
+    ${rows}
+    <p class="note">In this preview, “Connect” only loads example balances. It does not open a wallet or ask for a signature.</p>`;
+}
+
+function screenBalances(){
+  const hs = holdings();
+  const byChain = [...state.connected].map(id=>{
+    const c = chainOf(id), list = hs.filter(h=>h.chain===id);
+    const sum = list.reduce((s,h)=>s+h.usd,0);
+    return `<div class="card">
+      <div class="row"><div class="chain ${c.dark?"dark":""}">${c.short}</div>
+        <div class="grow"><div class="name">${c.name}</div><div class="meta">${c.wallet}</div></div>
+        <div class="right"><div class="v">${money(sum)}</div></div></div>
+      ${list.map(h=>`<div class="asset">
+        <div class="tok">${h.sym.slice(0,4)}<span class="c">${c.short[0]}</span></div>
+        <div class="grow"><div class="name">${h.sym}</div><div class="meta">${h.amt.toLocaleString("en-US")} ${h.sym}</div></div>
+        <div class="right"><div class="v">${money(h.usd)}</div></div></div>`).join("")}
+    </div>`;
+  }).join("");
+  return `<h1>All your balances</h1>
+    <p class="sub">Everything you hold across ${state.connected.size} chains, together. <span class="tag">example balances</span></p>
+    <div class="total"><div class="lbl">Total across chains</div>
+      <div class="amt">${money(total())}</div>
+      <div class="small">${hs.length} tokens on ${state.connected.size} chains · example prices</div></div>
+    <div class="sec">By chain</div>
+    ${byChain}`;
+}
+
+function screenConvert(){
+  const opts = [
+    {id:"USDC", name:"USDC", d:"A dollar-backed stablecoin"},
+    {id:"USDT", name:"USDT", d:"A dollar-backed stablecoin"},
+    {id:"USD",  name:"Dollars", d:"Cash out to dollars (needs a payout partner later)"},
+  ].map(o=>`<div class="opt ${state.target===o.id?"sel":""}" data-target="${o.id}">
+      <div class="radio"></div>
+      <div class="grow"><div class="name">${o.name}</div><div class="meta">${o.d}</div></div>
+    </div>`).join("");
+  const f = fees();
+  return `<h1>Convert everything at once</h1>
+    <p class="sub">Turn all ${holdings().length} tokens into one thing, in one step.</p>
+    <div class="card"><div class="meta">You convert</div>
+      <div class="name" style="font-size:22px">${money(total())}</div>
+      <div class="meta" style="margin-top:4px">${holdings().length} tokens from ${state.connected.size} chains</div></div>
+    <div class="sec">Convert to</div>
+    ${opts}
+    <div class="sec">Fees compared <span class="tag">illustrative example</span></div>
+    <p class="note" style="margin:-4px 2px 8px">Example numbers only, not live quotes from any bridge. Real fees depend on the route and provider.</p>
+    <div class="card">
+      <div class="cmp">
+        <div class="box"><div class="k">Bridging each chain separately</div><div class="n">${money(f.separate)}</div></div>
+        <div class="box good"><div class="k">Converting all at once</div><div class="n">${money(f.all)}</div></div>
+      </div>
+    </div>`;
+}
+
+function screenReview(){
+  const f = fees();
+  const receive = total() - f.all;
+  const lines = holdings().map(h=>`<div class="kv"><span class="k">${h.amt.toLocaleString("en-US")} ${h.sym} · ${chainOf(h.chain).name}</span><span class="v">${money(h.usd)}</span></div>`).join("");
+  return `<h1>Review before converting</h1>
+    <p class="sub">Check the details. Nothing happens until you confirm, and this is a demo.</p>
+    <div class="card">
+      <div class="kv"><span class="k">Convert to</span><span class="v">${targetLabel()}</span></div>
+      <div class="kv"><span class="k">Receive on</span><span class="v">${state.target==="USD"?"Bank / payout (demo)":"Base (demo)"}</span></div>
+      <div class="kv"><span class="k">Total value</span><span class="v">${money(total())}</span></div>
+      <div class="kv"><span class="k">Example fee</span><span class="v">− ${money(f.all)}</span></div>
+      <div class="kv big"><span class="k">You receive (example)</span><span class="v">${state.target==="USD"?money(receive):receive.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+state.target}</span></div>
+    </div>
+    <div class="sec">What gets converted <span class="tag">example</span></div>
+    <div class="card">${lines}</div>
+    <p class="note">Demo only. Confirming will not sign anything, move funds or run a swap.</p>`;
+}
+
+function screenResult(){
+  const f = fees();
+  const receive = total() - f.all;
+  const got = state.target==="USD" ? money(receive) : receive.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}) + " " + state.target;
+  return `<div class="ok">✓</div>
+    <h1 class="center">Demo conversion done</h1>
+    <p class="sub center">This is a preview result. No real transaction was made.</p>
+    <div class="total center"><div class="lbl">You would receive</div>
+      <div class="amt">${got}</div>
+      <div class="small">from ${holdings().length} tokens on ${state.connected.size} chains · example</div></div>
+    <div class="card">
+      <div class="kv"><span class="k">Converted to</span><span class="v">${targetLabel()}</span></div>
+      <div class="kv"><span class="k">Example fee</span><span class="v">${money(f.all)}</span></div>
+      <div class="kv"><span class="k">Status</span><span class="v">Demo · not on-chain</span></div>
+      <div class="kv"><span class="k">Transaction</span><span class="v">None</span></div>
+    </div>`;
+}
+
+function actions(){
+  const a = document.getElementById("actions");
+  const n = state.connected.size;
+  if(state.step===1) a.innerHTML = `<button class="ghost" id="all">Connect all</button><button class="primary" id="next" ${n?"":"disabled"}>See balances${n?" ("+n+")":""}</button>`;
+  if(state.step===2) a.innerHTML = `<button class="ghost" id="back">Back</button><button class="primary" id="next">Convert all</button>`;
+  if(state.step===3) a.innerHTML = `<button class="ghost" id="back">Back</button><button class="primary" id="next">Review</button>`;
+  if(state.step===4) a.innerHTML = `<button class="ghost" id="back">Back</button><button class="primary" id="next">Confirm demo conversion</button>`;
+  if(state.step===5) a.innerHTML = `<button class="primary" id="restart">Start over</button>`;
+  const on = (id,fn)=>{const el=document.getElementById(id); if(el) el.onclick=fn;};
+  on("next",()=>{ state.step++; render(); window.scrollTo(0,0); });
+  on("back",()=>{ state.step--; render(); window.scrollTo(0,0); });
+  on("all",()=>{ CHAINS.forEach(c=>state.connected.add(c.id)); render(); });
+  on("restart",()=>{ state.step=1; state.connected.clear(); state.target="USDC"; render(); window.scrollTo(0,0); });
+}
+
+function render(){
+  setSteps();
+  const v = document.getElementById("view");
+  v.innerHTML = [null, screenConnect, screenBalances, screenConvert, screenReview, screenResult][state.step]();
+  v.querySelectorAll("[data-chain]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.chain; state.connected.has(id)?state.connected.delete(id):state.connected.add(id); render();
+  });
+  v.querySelectorAll("[data-target]").forEach(b=>b.onclick=()=>{ state.target=b.dataset.target; render(); });
+  actions();
+}
+
+// Deep links for screenshots: ?screen=connect|balances|convert|review|result
+const q = new URLSearchParams(location.search);
+const map = {connect:1, balances:2, convert:3, review:4, result:5};
+if(q.get("screen")){
+  state.step = map[q.get("screen")] || 1;
+  if(state.step>1 || q.get("connected")==="all") CHAINS.forEach(c=>state.connected.add(c.id));
+  if(q.get("to")) state.target = q.get("to").toUpperCase();
+}
+render();
+</script>
+</body>
+</html>

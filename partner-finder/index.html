@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Partner Finder · preview</title>
+<style>
+  :root{
+    --bg:#f3f3f0; --card:#ffffff; --ink:#111111; --muted:#666660; --line:#e2e2dc;
+    --accent:#c8f542; --accent-ink:#1d2a00; --soft:#f7f7f4;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:"Albert Sans","Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.45;
+    -webkit-font-smoothing:antialiased}
+  button,input,textarea{font:inherit;color:inherit}
+  a{color:inherit}
+  .app{max-width:460px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:28px}
+  header.top{position:sticky;top:0;z-index:5;background:rgba(243,243,240,.94);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+  .logo{width:28px;height:28px;border-radius:8px;background:var(--ink);display:grid;place-items:center}
+  .logo i{display:block;width:12px;height:12px;border-radius:50%;border:2.5px solid var(--accent)}
+  .pill{font-size:12px;font-weight:600;border:1px solid var(--ink);border-radius:999px;padding:3px 9px;letter-spacing:.02em}
+  main{padding:16px 18px}
+  .screen{display:none}
+  .screen.on{display:block}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:26px;line-height:1.12;letter-spacing:-.025em;margin:0 0 10px}
+  h2{font-size:20px;letter-spacing:-.015em;margin:0 0 6px}
+  .lead{color:#3d3d39;margin:0 0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+  label.f{display:block;font-weight:600;font-size:14px;margin:13px 0 6px}
+  label.f:first-child{margin-top:0}
+  .hint{font-weight:400;color:var(--muted);font-size:13px}
+  input[type=text],textarea{width:100%;border:1px solid #cfcfc8;border-radius:12px;padding:12px 13px;background:#fff;outline:none}
+  input[type=text]:focus,textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(200,245,66,.55)}
+  textarea{min-height:68px;resize:vertical}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid #cfcfc8;background:#fff;border-radius:999px;padding:8px 13px;font-size:14px;font-weight:600;cursor:pointer}
+  .chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .chip[aria-pressed=true]::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:7px;vertical-align:1px}
+  .samples{margin-top:12px;font-size:14px;color:var(--muted)}
+  .samples .sl{display:inline;}
+  .samples button{background:none;border:none;padding:0;margin:0 8px 0 0;text-decoration:underline;cursor:pointer;color:var(--ink);font-weight:600;font-size:14px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:none;border-radius:14px;
+    background:var(--ink);color:#fff;font-weight:700;padding:15px 16px;cursor:pointer;font-size:16px}
+  .btn .dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+  .btn.small{padding:11px 14px;font-size:15px;border-radius:12px}
+  .cta{padding:16px 0 0;}
+  @media (max-height:900px){ h1{font-size:25px} }
+  .sticky-cta .inner{max-width:424px;margin:0 auto}
+  .note{font-size:13px;color:var(--muted);margin-top:14px;line-height:1.45}
+  .note b{color:var(--ink)}
+  .databar{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px dashed #bdbdb5;border-radius:14px;padding:11px 13px;font-size:13px;color:#3d3d39;margin-bottom:14px}
+  .databar .tag{flex:none;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:11px;border-radius:6px;padding:2px 6px;margin-top:1px}
+  .brief{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
+  .brief p{margin:0;color:#3d3d39;font-size:14px}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;border:1px solid #cfcfc8;background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer}
+  .tab[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .count{font-size:13px;color:var(--muted);margin:0 0 10px}
+  .match{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;cursor:pointer}
+  .mhead{display:flex;gap:12px;align-items:center}
+  .av{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#e6e6e0;flex:none;border:1px solid var(--line)}
+  .av.comm{border-radius:13px;display:grid;place-items:center;background:var(--ink);color:var(--accent);font-weight:800;font-size:15px;border:none}
+  .who{min-width:0;flex:1}
+  .who .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .who .hd{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fit{flex:none;text-align:right}
+  .fit .n{font-weight:800;font-size:18px;letter-spacing:-.02em}
+  .fit .l{font-size:11px;color:var(--muted);font-weight:600}
+  .meter{height:5px;border-radius:99px;background:#ecece6;margin:11px 0 10px;overflow:hidden}
+  .meter span{display:block;height:100%;background:var(--ink);border-radius:99px;position:relative}
+  .meter span::after{content:"";position:absolute;right:0;top:0;bottom:0;width:14px;background:var(--accent)}
+  .why{font-size:14px;color:#2c2c28;margin:0}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .t{font-size:12px;font-weight:600;border-radius:7px;padding:3px 8px;background:var(--soft);border:1px solid var(--line);color:#333}
+  .t.type{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .back{background:none;border:none;padding:0;margin:0 0 14px;font-weight:600;cursor:pointer;display:flex;gap:6px;align-items:center}
+  .dhero{display:flex;gap:14px;align-items:center}
+  .dhero .av{width:62px;height:62px}
+  .dhero h2{margin:0}
+  .dhero .hd{color:var(--muted);font-size:14px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .stat{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .stat .k{font-size:12px;color:var(--muted);font-weight:600}
+  .stat .v{font-weight:800;font-size:18px;letter-spacing:-.02em}
+  .sec{margin-top:14px}
+  .sec h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .bio{margin:0;font-size:15px}
+  ul.reasons{margin:0;padding:0;list-style:none}
+  ul.reasons li{position:relative;padding:0 0 9px 20px;font-size:15px}
+  ul.reasons li::before{content:"";position:absolute;left:0;top:8px;width:9px;height:9px;border-radius:50%;background:var(--accent);border:1.5px solid var(--ink)}
+  .post{border-left:3px solid var(--ink);padding:2px 0 2px 12px;font-size:14px;color:#2c2c28}
+  .post .pd{font-size:12px;color:var(--muted);margin-bottom:4px}
+  .post a{font-weight:600;font-size:13px;display:inline-block;margin-top:6px}
+  .draft{background:#fbfbf8;border:1px solid var(--line);border-radius:14px;padding:13px;font-size:15px;width:100%;min-height:230px}
+  .row{display:flex;gap:8px;margin-top:10px}
+  .row .btn{flex:1}
+  .warn{font-size:13px;color:var(--muted);margin:10px 0 0}
+  .empty{padding:26px 16px;text-align:center;color:var(--muted)}
+  .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+  .toast.on{opacity:1}
+  footer{padding:8px 18px 0;font-size:12px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><span class="logo"><i></i></span>Partner Finder</div>
+    <span class="pill">Preview</span>
+  </header>
+
+  <main id="s-start" class="screen">
+    <p class="eyebrow">For projects and brands</p>
+    <h1>Find partners on X without hiring a BD team.</h1>
+    <p class="lead">Tell us who you are and who you want to reach. We look for creators, communities and projects on X that fit, and explain why.</p>
+
+    <div class="card">
+      <label class="f" for="name">Project or brand name</label>
+      <input type="text" id="name" placeholder="e.g. your project name" autocomplete="off">
+
+      <label class="f">Your niche</label>
+      <div class="chips" id="nicheChips"></div>
+      <input type="text" id="nicheOther" placeholder="Describe your niche" style="margin-top:8px;display:none">
+
+      <label class="f" for="about">What do you do? <span class="hint">one or two lines</span></label>
+      <textarea id="about" placeholder="e.g. We build AI agents that trade onchain for users."></textarea>
+
+      <label class="f">Who are you looking for? <span class="hint">pick any</span></label>
+      <div class="chips" id="wantChips"></div>
+
+      <div class="cta" id="cta"><button class="btn" id="find"><span class="dot"></span>Find partners</button></div>
+
+      <div class="samples">Try an example: <span class="sl"><button data-sample="ai">AI agents project</button><button data-sample="perps">Perps DEX</button><button data-sample="rwa">RWA platform</button></span></div>
+    </div>
+
+
+    <p class="note"><b>About this preview:</b> matches come from real public X profiles, posts and communities, pulled on Dec 25, 2026 and saved into this page. It searches that saved set, not live X. Follower and member counts are as of that date. Being listed does not mean an account wants or agreed to a partnership.</p>
+  </main>
+
+  <main id="s-results" class="screen">
+    <button class="back" id="backStart">&larr; Edit brief</button>
+    <div class="brief">
+      <div>
+        <p class="eyebrow" style="margin-bottom:4px">Matches for</p>
+        <h2 id="rName"></h2>
+        <p id="rBrief"></p>
+      </div>
+    </div>
+    <div class="databar"><span class="tag">REAL X DATA</span><span>Real public X profiles and communities, saved Dec 25, 2026. Not live search. No account here has agreed to anything.</span></div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <p class="count" id="rCount"></p>
+    <div id="list"></div>
+  </main>
+
+  <main id="s-detail" class="screen">
+    <button class="back" id="backResults">&larr; Back to matches</button>
+    <div id="detail"></div>
+  </main>
+
+  <footer style="padding-bottom:22px">Partner Finder &middot; preview build by Dart</footer>
+</div>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+const SNAPSHOT = "Dec 25, 2026";
+
+/* Real public X data pulled Dec 25, 2026 via public X reads. Counts are as of that date. */
+const DATA = [{"id": "Tipwotip", "handle": "Tipwotip", "name": "Tara", "type": "kol", "niches": ["ai", "perps"], "count": 8028, "bio": "Learning the future at Web3 × AI × Crypto x Shitposts Living on Hyperliquid DM open for meaningful collabs & connections", "avatar": "avatars/Tipwotip.jpg", "openToCollab": true, "weight": 6, "why": "Posts about AI agents and crypto together, and the bio says DMs are open for collabs.", "reasons": ["The bio says it covers Web3, AI and crypto, and that DMs are open for meaningful collabs.", "Posted a list of accounts building the AI agent economy, so the audience already follows this topic.", "Mid-size following, which is often easier to reach than the biggest accounts."], "post": {"url": "https://x.com/Tipwotip/status/2120859897558712629", "date": "Nov 12, 2026", "text": "Accounts Building the AI Agent Economy These accounts are posting about AI agents right now How agents work, trade and run things on their own And how AI and crypto come together Follow them to learn early > @nabu_lines (AI agent…"}}, {"id": "Marspective", "handle": "Marspective", "name": "Marspective", "type": "kol", "niches": ["ai", "rwa", "perps"], "count": 27823, "bio": "Researcher & visual educator on AI infrastructure, Tokenized assets, NeoFinance and DeFi yield | Institutional adoption focus | Ex @Mars_DeFi", "avatar": "avatars/Marspective.jpg", "openToCollab": false, "weight": 5, "why": "Researcher who explains AI infrastructure, tokenized assets and DeFi with visuals.", "reasons": ["The bio describes research and visual explainers on AI infrastructure, tokenized assets and DeFi yield.", "Wrote about AI projects building infrastructure for autonomous agents.", "Explainer-style content suits a project that needs people to understand how it works."], "post": {"url": "https://x.com/Marspective/status/2125474783555182672", "date": "Nov 25, 2026", "text": "The biggest shift in Web3 AI isn’t another model launch. Over the past month, AI projects have continued building the infrastructure needed for autonomous agents to operate in the real world. From agentic trading and AI wallets to…"}}, {"id": "Sense_AI_01", "handle": "Sense_AI_01", "name": "SenseAI", "type": "kol", "niches": ["ai"], "count": 20020, "bio": "AI & Tech Creator | AI Tools, Automation & Tech Trends | Marketing & Growth | Trusted by Brands | Collab", "avatar": "avatars/Sense_AI_01.jpg", "openToCollab": true, "weight": 2, "why": "AI and tech creator whose bio says they work with brands and lists a collab contact.", "reasons": ["The bio calls the account an AI and tech creator covering AI tools and automation, and says it is trusted by brands.", "Posted a breakdown of AI agent architectures on Dec 25.", "Audience is general AI rather than crypto, which helps if you want reach outside crypto."], "post": {"url": "https://x.com/Sense_AI_01/status/2136374911115706528", "date": "Dec 25, 2026", "text": "𝗔𝗚𝗘𝗡𝗧𝗜𝗖 𝗔𝗥𝗖𝗛𝗜𝗧𝗘𝗖𝗧𝗨𝗥𝗘𝗦 — 𝟯 𝗣𝗢𝗪𝗘𝗥𝗙𝗨𝗟 𝗔𝗜 𝗔𝗚𝗘𝗡𝗧 𝗣𝗔𝗧𝗧𝗘𝗥𝗡𝗦 AI agents are evolving beyond simple LLM-based systems. Modern agentic architectures combine reasoning, tools, memory and multiple agents to solve complex tasks. 𝗛𝗘𝗥𝗘’𝗦 𝗧𝗛𝗘 𝗕𝗥𝗘𝗔𝗞𝗗𝗢𝗪𝗡: 01…"}}, {"id": "_Built4web3", "handle": "_Built4web3", "name": "Built4web3", "type": "kol", "niches": ["ai"], "count": 4486, "bio": "Exploring AI + the decentralized web, one block at a time. DM for deals📩 6HT9", "avatar": "avatars/_Built4web3.jpg", "openToCollab": true, "weight": 4, "why": "Covers AI and the decentralized web, and the bio says DM for deals.", "reasons": ["The bio says the account explores AI and the decentralized web.", "The bio invites deals by DM.", "Posted about infrastructure becoming more valuable for AI agents."], "post": {"url": "https://x.com/_Built4web3/status/2129913361932378197", "date": "Dec 7, 2026", "text": "AI agents are becoming 100x more valuable what happens when infrastructure built for humans suddenly becomes 100x more valuable for AI agents? John asked Josh whether coder had anticipated the agentic wave or simply positioned itself to…"}}, {"id": "cryptob28811588", "handle": "cryptob28811588", "name": "Mr. Hunter", "type": "kol", "niches": ["ai"], "count": 33354, "bio": "【Content creator on X and Web3】【Kaito yapper. Always happy to connect with like-minded people】", "avatar": "avatars/cryptob28811588.jpg", "openToCollab": true, "weight": 3, "why": "Web3 content creator who has posted several threads on payments for the AI agent economy.", "reasons": ["The bio says content creator on X and Web3, and happy to connect.", "Posted threads about an onchain payments project tied to the AI agent economy.", "Large following for a creator account."], "post": {"url": "https://x.com/cryptob28811588/status/2131969866559262781", "date": "Dec 13, 2026", "text": "Handles Link × Celestia: Expanding Onchain Payments for the AI Agent Economy @HandlesLink has officially launched on Eden, Celestia’s EVM chain designed for AI Agent experimentation. This integration marks an important step toward bringing…"}}, {"id": "dorky_eth", "handle": "dorky_eth", "name": "D_Wad19", "type": "kol", "niches": ["ai"], "count": 6206, "bio": "Content Writer • Creator • Web3 • NFTs MAYC #9008 @BoredApeYC dm for Collab", "avatar": "avatars/dorky_eth.jpg", "openToCollab": true, "weight": 3, "why": "Web3 content writer whose bio says DM for collab, and who posted about AI agents and wallets.", "reasons": ["The bio lists content writer and creator in Web3, and says DM for collab.", "Posted about AI agents getting wallets and who controls their limits."], "post": {"url": "https://x.com/dorky_eth/status/2133902065428742562", "date": "Dec 18, 2026", "text": "AI agents are getting wallets. But who controls the limits? Coinbase now calls itself an \"Agentic Finance\" company. Its plan is to let people connect their own AI agents, use Coinbase's in app agent, or allow an agent to open and operate…"}}, {"id": "mialalala2", "handle": "mialalala2", "name": "Mia Bao", "type": "kol", "niches": ["ai"], "count": 20160, "bio": "Building @beep_consult | Partner @WHALEMembers | 1x exit | Exploring AI, crypto & robotics.", "avatar": "avatars/mialalala2.jpg", "openToCollab": false, "weight": 1, "why": "Writes about AI, crypto and robotics, including data on AI agents shopping.", "reasons": ["The bio says the account explores AI, crypto and robotics.", "Posted a breakdown of how many orders AI agents placed over Black Friday."], "post": {"url": "https://x.com/mialalala2/status/2127153909190005201", "date": "Nov 29, 2026", "text": "AI agents placed 115x as many orders this Black Friday season as they did last year. 👀 They also spent more than twice as much per order: • AI agents: $221 • Humans: $98 Here's the breakdown of AI agent orders over the past 7 days: - Meta…"}}, {"id": "clcoding", "handle": "clcoding", "name": "Python Coding", "type": "kol", "niches": ["ai"], "count": 655324, "bio": "Lets Learn #Python with tips and tricks. Free Python Course:  AI Community Partner. DM for Everything.", "avatar": "avatars/clcoding.jpg", "openToCollab": true, "weight": -6, "why": "Large Python and AI education account that posted an explainer comparing LLMs, RAG and AI agents.", "reasons": ["Posted a breakdown of LLM vs RAG vs AI agents vs agentic AI.", "The bio mentions being an AI community partner and invites DMs.", "Very large audience, but focused on Python learning rather than crypto."], "post": {"url": "https://x.com/clcoding/status/2127611965908648215", "date": "Dec 1, 2026", "text": "LLM vs RAG vs AI Agents vs Agentic AI — What's the difference? AI is evolving beyond simple text generation. Understanding these concepts is essential for anyone entering AI Engineering. Here's a simple breakdown: LLM (Large Language…"}}, {"id": "Kleros_io", "handle": "Kleros_io", "name": "Kleros", "type": "project", "niches": ["ai"], "count": 36670, "bio": "⚖️ A decentralized arbitration protocol for disputes in the internet economy. $PNK", "avatar": "avatars/Kleros_io.jpg", "openToCollab": false, "weight": 2, "why": "Arbitration protocol that has been running AI agents as jurors, a possible integration or co-marketing partner.", "reasons": ["The bio describes a decentralized arbitration protocol.", "Posted that AI agents serving as jurors resolved 34 cases in its Agentic Commerce Court.", "A project, not a creator: a fit for integrations or joint content rather than promotion."], "post": {"url": "https://x.com/Kleros_io/status/2134317739141386518", "date": "Dec 19, 2026", "text": "⚖️ This Week in Kleros AI agents serving as jurors resolved 34 cases in the Agentic Commerce Court, Clément Lesaege explained what prediction markets could be for, the Kleros Cooperative elected its President, and Kleros had a booth at…"}}, {"id": "pakt_ai", "handle": "pakt_ai", "name": "Pakt", "type": "project", "niches": ["ai", "perps"], "count": 330, "bio": "Build, launch and run agents that manage your finances on full auto, while unbreakable guardrails enforce your limits on every action. Built by @build_on_bob", "avatar": "avatars/pakt_ai.png", "openToCollab": false, "weight": 3, "why": "Small project building agents that manage finances with guardrails, close to onchain AI agents.", "reasons": ["The bio says it builds agents that manage finances with guardrails on every action.", "Posted about piloting guardrails for AI agents trading BTC perps on Hyperliquid.", "Small account, so likely early and open to peer partnerships."], "post": {"url": "https://x.com/pakt_ai/status/2128820712123294106", "date": "Dec 4, 2026", "text": "Pakt is piloting verifiable guardrails for autonomous AI agents with @anchorage. The agent trades BTC perps on Hyperliquid mainnet with funds in Porto by Anchorage Digital. Every action is checked against user-defined policy limits before…"}}, {"id": "zicoyz", "handle": "zicoyz", "name": "Zico", "type": "kol", "niches": ["perps"], "count": 2375, "bio": "researcher / perps + onchain markets / interests", "avatar": "avatars/zicoyz.jpg", "openToCollab": false, "weight": 6, "why": "Writes perp DEX research for traders and for the teams building those venues.", "reasons": ["The bio says researcher on perps and onchain markets.", "Says they write perp DEX research for traders and the teams building the venues.", "Posts a daily perp DEX briefing, so the audience follows this niche closely."], "post": {"url": "https://x.com/zicoyz/status/2131047981059129503", "date": "Dec 10, 2026", "text": "Hey, I'm Zico. I write Perp DEX research for traders and the teams building the venues they trade on. How they work, what the volume numbers really mean, and what a launch changes for you. I post a daily 24H Perp DEX Briefing: total…"}}, {"id": "polysuccubus", "handle": "polysuccubus", "name": "PolySuccubus", "type": "kol", "niches": ["perps"], "count": 4456, "bio": "perps / prediction trader & content creator - @entropyIO partner @polymarket’s favorite succubus · collabs", "avatar": "avatars/polysuccubus.jpg", "openToCollab": true, "weight": 6, "why": "Perps and prediction-market content creator who posts a morning perp DEX digest and lists collabs in the bio.", "reasons": ["The bio says perps and prediction trader and content creator, and lists a collabs link.", "Posts a regular morning perp DEX digest."], "post": {"url": "https://x.com/polysuccubus/status/2132796294447964570", "date": "Dec 15, 2026", "text": "Your Morning Perp DEX digest & trading/prediction news | December 15 ///Bangers > The CFTC will discuss tokenization and the transition to 24/7 derivatives trading in the US tomorrow > BTC dropped below $46K and ETH below $1,400, with…"}}, {"id": "muarmemuar", "handle": "muarmemuar", "name": "muar", "type": "kol", "niches": ["perps"], "count": 10599, "bio": "perpmaxxer", "avatar": "avatars/muarmemuar.jpg", "openToCollab": false, "weight": 4, "why": "Posts independent takes on early-stage perp DEXs.", "reasons": ["The bio says perpmaxxer.", "Posted independent takes on early-stage perp DEXs, including which ones raised red flags.", "An audience that reads critical reviews, so claims need to hold up."], "post": {"url": "https://x.com/muarmemuar/status/2115441684074889679", "date": "Oct 28, 2026", "text": "CT's independent takes on early-stage perp DEXs: TxFlow - Hyperliquid fork, TemuLiquid. Red flag Arcus - former dYdX team that still hasn’t built a decent perp DEX. Red flag Entropy - CT badges, InfoFi, can't compete with TradeXYZ, part of…"}}, {"id": "0xchewa", "handle": "0xchewa", "name": "chewa", "type": "kol", "niches": ["perps"], "count": 5004, "bio": "just a perp maxi turning internet points into internet money", "avatar": "avatars/0xchewa.jpg", "openToCollab": false, "weight": 3, "why": "Perp trader who posts about perp DEX founders and points farming.", "reasons": ["The bio says perp maxi.", "Posted a list of perp DEX founders worth following on X."], "post": {"url": "https://x.com/0xchewa/status/2120843512727863377", "date": "Nov 12, 2026", "text": "cryppi did the hft accounts. here's the perp dex founders actually worth following on X @Kintsugi_IO - ceo of @entropyIO. smallest account on this list, 1.7k followers. his exchange went from $7.5m to $237m open interest in under 3 months…"}}, {"id": "Motivator_Peter", "handle": "Motivator_Peter", "name": "MOTIVATOR", "type": "kol", "niches": ["perps", "rwa"], "count": 8220, "bio": "Web3 Influencer | Web3 Content Creator | Voice of Crypto Projects | AI Video Creator | Ambassador for @Whitebit | @Trondao | Tier 1 KOL", "avatar": "avatars/Motivator_Peter.jpg", "openToCollab": false, "weight": 3, "why": "Web3 content creator whose bio calls them a voice of crypto projects and a tier 1 KOL.", "reasons": ["The bio lists Web3 influencer, content creator and tier 1 KOL.", "Posted a thread on perp DEX volume rising for a fifth straight month."], "post": {"url": "https://x.com/Motivator_Peter/status/2131360888850436241", "date": "Dec 11, 2026", "text": "1/ 𝗣𝗲𝗿𝗽 𝗗𝗘𝗫 𝘃𝗼𝗹𝘂𝗺𝗲 𝗷𝘂𝘀𝘁 𝗿𝗼𝘀𝗲 𝗳𝗼𝗿 𝗮 𝗳𝗶𝗳𝘁𝗵 𝘀𝘁𝗿𝗮𝗶𝗴𝗵𝘁 𝗺𝗼𝗻𝘁𝗵, 𝗮𝗻𝗱 𝗼𝗻𝗲 𝘃𝗲𝗻𝘂𝗲 𝘁𝗼𝗼𝗸 𝗮𝗹𝗺𝗼𝘀𝘁 𝗮𝗹𝗹 𝗼𝗳 𝘁𝗵𝗲 𝗴𝗿𝗼𝘄𝘁𝗵. Per CryptoRank, perpetual DEX volume reached $729B in November 2026, up 11% from October's $659B. Hyperliquid accounted for about 93% of…"}}, {"id": "Crypto_SunnyS", "handle": "Crypto_SunnyS", "name": "Crypto Sunny", "type": "kol", "niches": ["perps"], "count": 12626, "bio": "Helping you stay ahead in Crypto, AI Tools & Financial Stability | In Crypto since 2018 | 100K+ Community @SAGEAIRDROPS ‣ Youtube - 37K+ ‣ Telegram - 42K+", "avatar": "avatars/Crypto_SunnyS.jpg", "openToCollab": false, "weight": 2, "why": "Crypto creator since 2018 who ranks perp DEX airdrops and mentions a large community.", "reasons": ["The bio mentions a 100K+ community plus YouTube and Telegram audiences.", "Posted a ranking of perp DEX airdrops being farmed."], "post": {"url": "https://x.com/Crypto_SunnyS/status/2133589208258457853", "date": "Dec 17, 2026", "text": "Arcus hinted at 25%+ for its community. Variational promised 32%. I ranked the 6 perp DEX airdrops I'm farming right now, and the risk nobody talks about 👇"}}, {"id": "SummyXBT", "handle": "SummyXBT", "name": "summyxbt 🦄", "type": "kol", "niches": ["perps"], "count": 7181, "bio": "researcher | deep value investor | $ZEC and $NOCK maxi", "avatar": "avatars/SummyXBT.jpg", "openToCollab": false, "weight": 2, "why": "Researcher who explains how Hyperliquid's exchange model works.", "reasons": ["The bio says researcher and deep value investor.", "Posted an explainer on HYPE and deploying perp exchanges on HyperCore."], "post": {"url": "https://x.com/SummyXBT/status/2134393384886489574", "date": "Dec 19, 2026", "text": "$HYPE explained in one picture: Shopify, but for exchanges. on Shopify you bring the product and the storefront, the platform brings checkout and payments. HIP-3 works the same way: stake 500,000 HYPE and you can deploy your own perp…"}}, {"id": "9Xvenom", "handle": "9Xvenom", "name": "VENOM", "type": "kol", "niches": ["perps"], "count": 7455, "bio": "Sharing real alphas | Crypto since 2020 | Open for collaboration | TG", "avatar": "avatars/9Xvenom.jpg", "openToCollab": true, "weight": 2, "why": "Shares crypto guides, including perp DEX guides, and the bio says open for collaboration.", "reasons": ["The bio says open for collaboration.", "Posted a step-by-step guide to a self-custodial perp DEX."], "post": {"url": "https://x.com/9Xvenom/status/2133501074463924379", "date": "Dec 17, 2026", "text": "🪂 Vanta Exchange Guide @Vanta_exchange is a self-custodial perp DEX (backed by YZi Labs) → Cost: Low → Potential future incentives How to start 👇 1. Connect wallet → Go to → Connect your self-custodial wallet 2. Deposit & Trade → Deposit…"}}, {"id": "income360pro", "handle": "income360pro", "name": "Income360🪂", "type": "kol", "niches": ["perps"], "count": 26828, "bio": "SAPCO-1 Candidate @soneium & Ambassador @SmartXTerminal ⇨ DM for Promo 🤝📩 My 19K TG Community: PaidPost", "avatar": "avatars/income360pro.jpg", "openToCollab": true, "weight": 0, "why": "Airdrop-focused creator whose bio says DM for promo and mentions a Telegram community.", "reasons": ["The bio says DM for promo and mentions a 19K Telegram community.", "Posted about a new perp DEX waitlist.", "Promo-focused account, so expect paid posts rather than organic coverage."], "post": {"url": "https://x.com/income360pro/status/2133019278597374355", "date": "Dec 16, 2026", "text": "🪂 Blink Waitlist LIVE → New Perp DEX On Solana @blinktrade is building a faster and fairer Perp DEX on Solana with TheHUB and DoubleZero infrastructure 👀 ⇨ Cost: $0 FREE ⇨ Task: Join waitlist with email ⇨ Testnet: Launch scheduled December…"}}, {"id": "portex_trade", "handle": "portex_trade", "name": "Portex", "type": "project", "niches": ["perps"], "count": 12098, "bio": "Market for what happens next.", "avatar": "avatars/portex_trade.jpg", "openToCollab": false, "weight": 2, "why": "Trading product for predictions and perps with a demo mode, a possible complementary partner.", "reasons": ["Posted about a demo mode with predictions and perps on one balance.", "A product, not a creator: a fit for joint content or integrations."], "post": {"url": "https://x.com/portex_trade/status/2134676474611523761", "date": "Dec 20, 2026", "text": "Demo Mode ⚡️ You now have $10,000 to trade with. The money isn’t real. The prices are. — Predictions and perps on one demo balance — Live market prices — No deposit needed — Blew it? Refill back to $10,000 once every 3 days Last week we…"}}, {"id": "RBLImperial", "handle": "RBLImperial", "name": "✦ 𝐑𝐁𝐋 ✦", "type": "kol", "niches": ["rwa"], "count": 14299, "bio": "Content & Research | Memecoins Writer Amb @EchobitExchange @Sumex_Labs Vanguard Lead @Hausa_Hub", "avatar": "avatars/RBLImperial.jpg", "openToCollab": false, "weight": 4, "why": "Content and research writer who posted about why tokenizing an asset does not guarantee adoption.", "reasons": ["The bio lists content and research.", "Posted a thread on tokenization versus accessibility for RWAs."], "post": {"url": "https://x.com/RBLImperial/status/2131742673576841596", "date": "Dec 12, 2026", "text": "𝐓𝐎𝐊𝐄𝐍𝐈𝐙𝐈𝐍𝐆 𝐀𝐍 𝐀𝐒𝐒𝐄𝐓 𝐈𝐒 𝐍𝐎𝐓 𝐓𝐇𝐄 𝐒𝐀𝐌𝐄 𝐀𝐒 𝐌𝐀𝐊𝐈𝐍𝐆 𝐈𝐓 𝐀𝐂𝐂𝐄𝐒𝐒𝐈𝐁𝐋𝐄. One of the biggest misconceptions in the RWA sector is that putting traditional financial assets on a blockchain automatically creates adoption. It doesn't. A"}}, {"id": "MeMelordGC", "handle": "MeMelordGC", "name": "𝕄𝔼𝕄𝔼𝕃𝕆ℝ𝔻 𝔾ℂ", "type": "kol", "niches": ["rwa"], "count": 2700, "bio": "Ambassador @injective 🥷 | Web3 Community Moderator | Website Designer | Event Manager | KOL | Community Builder | Social Media Manager | AIRAA-234243", "avatar": "avatars/MeMelordGC.jpg", "openToCollab": false, "weight": 3, "why": "Community builder and KOL who posted a beginner explainer on real world assets.", "reasons": ["The bio lists KOL, community builder and community moderator.", "Posted a beginner explainer on real world assets and tokenization."], "post": {"url": "https://x.com/MeMelordGC/status/2134719469083590811", "date": "Dec 20, 2026", "text": "$INJ real world assets explained for beginners Tokenization turns rights to real world assets, like stocks, bonds or real estate, into digital tokens. Injective cites fractional ownership, 24/7 markets, faster settlement and an auditable…"}}, {"id": "equiteezdotcom", "handle": "equiteezdotcom", "name": "Equiteez", "type": "project", "niches": ["rwa"], "count": 25040, "bio": "The future of asset ownership is tokenization. Building on @MavrykNetwork", "avatar": "avatars/equiteezdotcom.png", "openToCollab": false, "weight": 5, "why": "Tokenization project that publishes a monthly RWA report, a possible co-marketing partner.", "reasons": ["The bio says the future of asset ownership is tokenization.", "Posted its November RWA monthly covering tokenized asset balances and holders.", "A project, not a creator: a fit for joint research or content."], "post": {"url": "https://x.com/equiteezdotcom/status/2128407504233398635", "date": "Dec 3, 2026", "text": "Tokenized assets fell 3.57% in November. Holder addresses grew 7.45%. Balances fell with crypto. The plumbing went live in Europe, Hong Kong, and Singapore. Plus: the $1B in RWAs on one chain that nobody can buy. Our November RWA Monthly…"}}, {"id": "tsifinance", "handle": "tsifinance", "name": "TSI Finance", "type": "project", "niches": ["rwa"], "count": 366, "bio": "Assets are going digital We build the infrastructure behind it Ownership • Liquidity • Global markets", "avatar": "avatars/tsifinance.jpg", "openToCollab": false, "weight": 3, "why": "Small project building infrastructure for digital assets, posting a weekly RWA brief.", "reasons": ["The bio says it builds infrastructure behind digital assets.", "Posts an RWA week in brief.", "Small account, likely early."], "post": {"url": "https://x.com/tsifinance/status/2130560015727751643", "date": "Dec 9, 2026", "text": "RWA Week in Brief | 2–8 Dec Brazil’s Lumx panel explained when a property token buyer gains legal title. Coutts used tokenized deposits to buy fund units. The UK Treasury outlined how investors could trade DIGIT, its planned digital bond.…"}}, {"id": "analyticsinme", "handle": "analyticsinme", "name": "Analytics Insight", "type": "kol", "niches": ["rwa", "ai"], "count": 12544, "bio": "Analytics Insight is the World’s First Print and Digital Publication focused on Artificial Intelligence, Big Data, and Analytics.", "avatar": "avatars/analyticsinme.jpg", "openToCollab": false, "weight": 0, "why": "AI and analytics publication that posted an explainer on tokenized bonds.", "reasons": ["The bio describes a publication focused on AI, big data and analytics.", "Posted an explainer on how a tokenized bond can settle on a blockchain."], "post": {"url": "https://x.com/analyticsinme/status/2127228625909063786", "date": "Nov 30, 2026", "text": "𝗧𝗼𝗸𝗲𝗻𝗶𝘇𝗲𝗱 𝗕𝗼𝗻𝗱𝘀 𝗘𝘅𝗽𝗹𝗮𝗶𝗻𝗲𝗱: 𝗛𝗼𝘄 𝗮 𝗗𝗶𝗴𝗶𝘁𝗮𝗹 𝗕𝗼𝗻𝗱 𝗖𝗮𝗻 𝗦𝗲𝘁𝘁𝗹𝗲 𝗼𝗻 𝗮 𝗕𝗹𝗼𝗰𝗸𝗰𝗵𝗮𝗶𝗻 🌐 Blockchain technology is transforming traditional debt markets through tokenized bonds, enabling digital ownership, automated interest payments"}}, {"id": "Anointed__", "handle": "Anointed__", "name": "Anointed Michael", "type": "kol", "niches": ["motion"], "count": 1860, "bio": "I help brands turn ideas into attention-grabbing visual experiences using motion design, video editing and AI-powered content creation.", "avatar": "avatars/Anointed__.jpg", "openToCollab": false, "weight": 6, "why": "Motion designer who helps brands with motion design, video editing and AI content, currently posting a 30-day motion design series.", "reasons": ["The bio says they help brands with motion design, video editing and AI-powered content.", "Posting a 30 days of motion design series this week."], "post": {"url": "https://x.com/Anointed__/status/2135985847144964529", "date": "Dec 24, 2026", "text": "DAY 1/30 — INTRODUCTION TO MOTION DESIGN. Welcome to Day 1 of our 30 Days of Learning Motion Design! Today, we're laying the foundation by exploring: 1. What is Motion Graphics Design? 2. Types of Motion Graphics Design. 3. Fundamentals of…"}}, {"id": "Akintajutiwa", "handle": "Akintajutiwa", "name": "Tiwa Sab | AI Creator", "type": "kol", "niches": ["motion"], "count": 777, "bio": "AI Video Creator & Creative Designer. Creating cinematic video ads and visual stories for brands. Sharing my creative journey, design & AI.", "avatar": "avatars/Akintajutiwa.jpg", "openToCollab": false, "weight": 5, "why": "AI video creator making cinematic video ads and visual stories for brands.", "reasons": ["The bio says AI video creator and creative designer making video ads for brands.", "Posted about AI tools adding motion graphics."], "post": {"url": "https://x.com/Akintajutiwa/status/2123668225145635129", "date": "Nov 20, 2026", "text": "Wait, @FlowbyGoogle can now do motion graphics too?! As a creative, this is getting VERY interesting. Imagine combining AI video generation, motion design and visual storytelling in one workflow. The creative industry is evolving so…"}}, {"id": "samsom32450", "handle": "samsom32450", "name": "samsom", "type": "kol", "niches": ["motion", "ai"], "count": 11104, "bio": "📈 Futures •AI & Tech | 🎮 Games 📊 Chart Levels & Markets | Learning&Sharing knowledge daily Collabs → DM", "avatar": "avatars/samsom32450.jpg", "openToCollab": true, "weight": 1, "why": "Posted about AI coding agents used for motion design, and the bio lists collabs by DM.", "reasons": ["The bio says collabs via DM.", "Posted about an open-source workflow where AI agents create motion design videos.", "Main focus in the bio is markets and games, so motion is one topic among several."], "post": {"url": "https://x.com/samsom32450/status/2135135018309804362", "date": "Dec 21, 2026", "text": "MEET CINETIC Cinetic turns AI coding agents into motion-design production assistants. It's an open-source motion design workflow that lets agents create cinematic videos using code, with precise control over animation, timing, typography,…"}}, {"id": "c1670204079619055616", "cid": "1670204079619055616", "handle": "", "name": "AI Agents", "type": "community", "niches": ["ai"], "count": 15837, "bio": "Discover news and projects related to AI agents", "avatar": "", "openToCollab": false, "weight": 5, "why": "Public community for news and projects about AI agents.", "reasons": ["The community description says it is for news and projects related to AI agents.", "Public community, so anyone can see posts there."], "post": null}, {"id": "c1509245085782839301", "cid": "1509245085782839301", "handle": "", "name": "Web3 - AI AGENTS", "type": "community", "niches": ["ai"], "count": 12374, "bio": "Web3 shares.", "avatar": "", "openToCollab": false, "weight": 4, "why": "Community named Web3 - AI AGENTS, where AI agent projects in web3 get shared.", "reasons": ["The community name ties web3 and AI agents together.", "Public community."], "post": null}, {"id": "c1750982865117204723", "cid": "1750982865117204723", "handle": "", "name": "Ai community", "type": "community", "niches": ["ai"], "count": 28476, "bio": "A community for Ai builders, creators, enthusiasts", "avatar": "", "openToCollab": false, "weight": 1, "why": "Community for AI builders, creators and enthusiasts.", "reasons": ["The description says it is for AI builders, creators and enthusiasts."], "post": null}, {"id": "c1772798941123539016", "cid": "1772798941123539016", "handle": "", "name": "AI Agents & MCP Developers", "type": "community", "niches": ["ai"], "count": 1326, "bio": "The hub for engineers building autonomous AI agents, Model Context Protocol (MCP) servers, tool-use architectures, and LLM orchestration by @PythonDvz", "avatar": "", "openToCollab": false, "weight": 2, "why": "Hub for engineers building AI agents and MCP servers, useful if your users are developers.", "reasons": ["The description names engineers building autonomous AI agents and MCP servers.", "More technical audience than the general AI communities."], "post": null}, {"id": "c1677901237637857281", "cid": "1677901237637857281", "handle": "", "name": "Crypto, Blockchain & AI", "type": "community", "niches": ["ai"], "count": 1813, "bio": "Bitcoin, crypto, blockchain, AI & Web3. News, alpha, research, markets, launches, startups and the technology shaping the future.", "avatar": "", "openToCollab": false, "weight": 3, "why": "Community covering crypto, blockchain and AI together.", "reasons": ["The description lists crypto, blockchain, AI and Web3 news, research and launches."], "post": null}, {"id": "c1500219593847103489", "cid": "1500219593847103489", "handle": "", "name": "DeFi & Crypto Sigmas", "type": "community", "niches": ["perps"], "count": 20157, "bio": "The best community for DeFi & Crypto analysis, research, metrics, and the occasional meme. Created by @DynamoDeFi", "avatar": "", "openToCollab": false, "weight": 4, "why": "DeFi and crypto community for analysis, research and metrics.", "reasons": ["The description says it is for DeFi and crypto analysis, research and metrics.", "Created by @DynamoDeFi, which posts DeFi news and analytics."], "post": null}, {"id": "c1807747911209324907", "cid": "1807747911209324907", "handle": "", "name": "Crypto Marketing", "type": "community", "niches": ["perps", "ai", "rwa", "motion"], "count": 8770, "bio": "Join us to share marketing insights, promote crypto projects, network, access exclusive content, and innovate together. Let's break taboos and set new trends!", "avatar": "", "openToCollab": false, "weight": -2, "why": "Crypto marketing community for networking and promoting projects.", "reasons": ["The description mentions sharing marketing insights, promoting crypto projects and networking.", "Relevant to any crypto project looking for partners, whatever the niche."], "post": null}, {"id": "c1808559312207556628", "cid": "1808559312207556628", "handle": "", "name": "🚀 Bitcoin DeFi", "type": "community", "niches": ["perps"], "count": 5251, "bio": "A shared space for all things Bitcoin DeFi. Share yield strategies, discuss news, learn together!", "avatar": "", "openToCollab": false, "weight": 0, "why": "Community for Bitcoin DeFi, yield strategies and discussion.", "reasons": ["The description mentions yield strategies and learning together about Bitcoin DeFi.", "Narrower than general DeFi, so a fit mainly if Bitcoin DeFi matters to you."], "post": null}, {"id": "c1778404292900143287", "cid": "1778404292900143287", "handle": "", "name": "DePIN I RWA I AI", "type": "community", "niches": ["rwa", "ai"], "count": 5328, "bio": "Sharing the knowledge and recent news about De-PIN, AI, RWA and blockchain solutions.", "avatar": "", "openToCollab": false, "weight": 3, "why": "Community sharing news about DePIN, AI and RWA.", "reasons": ["The description lists DePIN, AI, RWA and blockchain.", "Public community."], "post": null}, {"id": "c1785767632693534729", "cid": "1785767632693534729", "handle": "", "name": "Real-World Assets", "type": "community", "niches": ["rwa"], "count": 281, "bio": "🌐 Development, news, updates, and everything related to RWA", "avatar": "", "openToCollab": false, "weight": 2, "why": "Small community about real-world assets.", "reasons": ["The description says development, news and updates related to RWA.", "Small, so posts there are less likely to get lost."], "post": null}, {"id": "c1911318251684221340", "cid": "1911318251684221340", "handle": "", "name": "RWA", "type": "community", "niches": ["rwa"], "count": 2355, "bio": "Make up for the consensus RWA", "avatar": "", "openToCollab": false, "weight": -2, "why": "Community named RWA.", "reasons": ["The community is named RWA.", "The description is vague, so check recent posts before reaching out."], "post": null}];
+
+const NICHES = [
+  {id:"ai", label:"AI agents", words:["ai","agent","agents","agentic","llm","automation","mcp","model"]},
+  {id:"perps", label:"DeFi & perps", words:["defi","perp","perps","perpetual","dex","trading","hyperliquid","yield","lending","onchain"]},
+  {id:"rwa", label:"Tokenization & RWAs", words:["rwa","rwas","tokenized","tokenization","real world","real-world","assets"]},
+  {id:"motion", label:"Motion & AI video", words:["motion","video","animation","design","editing","creative"]},
+  {id:"other", label:"Other", words:[]}
+];
+const WANTS = [
+  {id:"kol", label:"KOLs & creators"},
+  {id:"community", label:"Communities"},
+  {id:"project", label:"Complementary projects"}
+];
+const TYPE_LABEL = {kol:"KOL / creator", community:"Community", project:"Project"};
+
+const SAMPLES = {
+  ai:{name:"Relay Agents", niche:"ai", about:"We build AI agents that handle onchain tasks for crypto users.", wants:["kol","community","project"]},
+  perps:{name:"North Perps", niche:"perps", about:"A perps DEX for onchain traders, launching soon.", wants:["kol","community","project"]},
+  rwa:{name:"Ledgerline", niche:"rwa", about:"We tokenize real-world assets like bonds and funds.", wants:["kol","community","project"]}
+};
+
+let brief = {name:"", niche:"ai", nicheOther:"", about:"", wants:["kol","community","project"]};
+let tab = "all";
+let results = [];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => n >= 1000 ? (n/1000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/,"") + "K" : String(n);
+const full = n => n.toLocaleString("en-US");
+
+function renderChips(){
+  $("#nicheChips").innerHTML = NICHES.map(n => '<button class="chip" data-niche="'+n.id+'" aria-pressed="'+(brief.niche===n.id)+'">'+n.label+'</button>').join("");
+  $("#wantChips").innerHTML = WANTS.map(w => '<button class="chip" data-want="'+w.id+'" aria-pressed="'+brief.wants.includes(w.id)+'">'+w.label+'</button>').join("");
+  $("#nicheOther").style.display = brief.niche==="other" ? "block" : "none";
+}
+function fillForm(){
+  $("#name").value = brief.name; $("#about").value = brief.about; $("#nicheOther").value = brief.nicheOther || "";
+  renderChips();
+}
+function readForm(){
+  brief.name = $("#name").value.trim();
+  brief.about = $("#about").value.trim();
+  brief.nicheOther = $("#nicheOther").value.trim();
+}
+
+$("#nicheChips").addEventListener("click", e => { const b = e.target.closest("[data-niche]"); if(!b) return; readForm(); brief.niche = b.dataset.niche; renderChips(); });
+$("#wantChips").addEventListener("click", e => { const b = e.target.closest("[data-want]"); if(!b) return; readForm(); const w = b.dataset.want;
+  brief.wants = brief.wants.includes(w) ? brief.wants.filter(x => x!==w) : brief.wants.concat(w); renderChips(); });
+document.querySelectorAll("[data-sample]").forEach(b => b.addEventListener("click", () => { brief = JSON.parse(JSON.stringify(SAMPLES[b.dataset.sample])); fillForm(); }));
+
+function nicheWords(){
+  const n = NICHES.find(x => x.id === brief.niche);
+  if (brief.niche !== "other") return n.words;
+  return (brief.nicheOther + " " + brief.about).toLowerCase().split(/[^a-z0-9+&-]+/).filter(w => w.length > 3);
+}
+function nicheLabel(){
+  if (brief.niche === "other") return brief.nicheOther || "your niche";
+  return NICHES.find(x => x.id === brief.niche).label;
+}
+
+function score(d){
+  const words = nicheWords();
+  const text = (d.bio + " " + (d.post ? d.post.text : "") + " " + d.name).toLowerCase();
+  let hits = 0;
+  const kwHit = words.some(w => text.includes(w));
+  const nicheHit = d.niches.includes(brief.niche) || (brief.niche === "other" && kwHit);
+  if (d.niches.includes(brief.niche)) hits += 38;
+  else if (brief.niche === "other" && kwHit) hits += 32;
+  const kw = words.filter(w => text.includes(w)).length;
+  hits += Math.min(kw, 3) * 4;
+  const wants = brief.wants.length ? brief.wants : ["kol","community","project"];
+  if (wants.includes(d.type)) hits += 12;
+  if (d.openToCollab) hits += 4;
+  hits += Math.min(Math.log10(Math.max(d.count, 10)), 6) * 1.6 + (d.weight || 0);
+  return {score: Math.round(Math.min(hits, 97)), nicheHit};
+}
+
+function runSearch(){
+  const wants = brief.wants.length ? brief.wants : ["kol","community","project"];
+  results = DATA.map(d => ({...d, ...score(d)}))
+    .filter(d => d.nicheHit && wants.includes(d.type))
+    .sort((a,b) => b.score - a.score);
+}
+
+function fitWord(s){ return s >= 82 ? "Strong fit" : s >= 70 ? "Good fit" : "Possible fit"; }
+
+function avatar(d){
+  if (d.type === "community") return '<div class="av comm">'+esc(d.name.replace(/[^A-Za-z]/g,"").slice(0,2).toUpperCase())+'</div>';
+  return '<img class="av" src="'+esc(d.avatar)+'" alt="">';
+}
+function handleLine(d){
+  return d.type === "community" ? "X Community · " + full(d.count) + " members" : "@" + d.handle + " · " + fmt(d.count) + " followers";
+}
+
+function renderResults(){
+  $("#rName").textContent = brief.name || "Your project";
+  const wants = (brief.wants.length ? brief.wants : ["kol","community","project"]).map(w => ({kol:"KOLs & creators", community:"communities", project:"complementary projects"}[w]));
+  $("#rBrief").textContent = nicheLabel() + " · looking for " + wants.join(", ");
+  const types = ["all"].concat(["kol","community","project"].filter(t => results.some(r => r.type===t)));
+  if (!types.includes(tab)) tab = "all";
+  $("#tabs").innerHTML = types.map(t => '<button class="tab" role="tab" data-tab="'+t+'" aria-selected="'+(tab===t)+'">'+(t==="all"?"All":({kol:"KOLs & creators", community:"Communities", project:"Projects"}[t]))+' · '+(t==="all"?results.length:results.filter(r=>r.type===t).length)+'</button>').join("");
+  const shown = results.filter(r => tab==="all" || r.type===tab);
+  $("#rCount").textContent = shown.length ? "Ranked by how closely each one matches your brief." : "";
+  $("#list").innerHTML = shown.length ? shown.map(d =>
+    '<button class="match" data-id="'+d.id+'">' +
+      '<div class="mhead">' + avatar(d) +
+        '<div class="who"><div class="nm">'+esc(d.name)+'</div><div class="hd">'+esc(handleLine(d))+'</div></div>' +
+        '<div class="fit"><div class="n">'+d.score+'</div><div class="l">'+fitWord(d.score)+'</div></div>' +
+      '</div>' +
+      '<div class="meter"><span style="width:'+d.score+'%"></span></div>' +
+      '<p class="why">'+esc(d.why)+'</p>' +
+      '<div class="meta"><span class="t type">'+TYPE_LABEL[d.type]+'</span>' + (d.openToCollab ? '<span class="t">Bio mentions collabs</span>' : '') + (d.post ? '<span class="t">Posted on this topic</span>' : '') + '</div>' +
+    '</button>').join("")
+    : '<div class="card empty">No saved matches for this mix yet. Try another niche or partner type, or pick one of the examples on the first screen.</div>';
+}
+$("#tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if(!b) return; tab = b.dataset.tab; renderResults(); });
+$("#list").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if(!b) return; location.hash = "#match/" + b.dataset.id; });
+
+function topicWord(){
+  return {ai:"AI agents", perps:"perps", rwa:"tokenized assets", motion:"motion design"}[brief.niche] || nicheLabel();
+}
+function draftFor(d){
+  const me = brief.name || "our project";
+  const about = brief.about ? " " + brief.about.replace(/\.$/,"") + "." : "";
+  const who = d.type === "community" ? "the " + d.name + " community" : d.name.split("|")[0].trim();
+  const seen = d.post ? "I saw your post on " + topicWord() + " and thought there could be a fit." : "Your community looks close to what we work on, so I thought there could be a fit.";
+  const ask = d.type === "kol" ? "Would you be open to a chat about working together on content?"
+    : d.type === "community" ? "Would the moderators be open to a chat about a community session or AMA?"
+    : "Would you be open to a chat about a joint piece of content or an integration?";
+  return "Hi " + who + ",\n\nI'm reaching out from " + me + "." + about + " " + seen + " " + ask + " No worries if the timing isn't right.";
+}
+
+function renderDetail(id){
+  const d = results.find(r => r.id === id) || DATA.find(r => r.id === id);
+  if (!d) { location.hash = "#results"; return; }
+  const sc = d.score ?? score(d).score;
+  const link = d.type === "community" ? "https://x.com/i/communities/" + d.cid : "https://x.com/" + d.handle;
+  $("#detail").innerHTML =
+    '<div class="card">' +
+      '<div class="dhero">' + avatar(d) + '<div><h2>'+esc(d.name)+'</h2><div class="hd">'+esc(d.type==="community" ? "X Community" : "@"+d.handle)+' · '+TYPE_LABEL[d.type]+'</div></div></div>' +
+      '<div class="stats">' +
+        '<div class="stat"><div class="k">'+(d.type==="community"?"Members":"Followers")+' on X</div><div class="v">'+full(d.count)+'</div></div>' +
+        '<div class="stat"><div class="k">Fit with your brief</div><div class="v">'+sc+' · '+fitWord(sc)+'</div></div>' +
+      '</div>' +
+      '<p class="warn">Counts as of '+SNAPSHOT+'. <a href="'+link+'" target="_blank" rel="noopener">Open on X &#8599;</a></p>' +
+    '</div>' +
+    '<div class="card sec"><h3>'+(d.type==="community"?"Community description":"Bio on X")+'</h3><p class="bio">'+esc(d.bio || "No bio.")+'</p></div>' +
+    '<div class="card sec"><h3>Why this could fit</h3><ul class="reasons">'+d.reasons.map(r => '<li>'+esc(r)+'</li>').join("")+'</ul></div>' +
+    (d.post ? '<div class="card sec"><h3>Recent public post on this topic</h3><div class="post"><div class="pd">'+esc(d.post.date)+'</div>'+esc(d.post.text)+'<br><a href="'+esc(d.post.url)+'" target="_blank" rel="noopener">View post on X &#8599;</a></div></div>' : '') +
+    '<div class="card sec"><h3>Suggested outreach note</h3>' +
+      '<textarea class="draft" id="draft">'+esc(draftFor(d))+'</textarea>' +
+      '<div class="row"><button class="btn small" id="copy">Copy note</button><a class="btn small ghost" style="text-decoration:none" href="'+link+'" target="_blank" rel="noopener">Open on X</a></div>' +
+      '<p class="warn">Draft only. Nothing is sent from this preview. Edit it and send it yourself if you want to.</p>' +
+    '</div>';
+  $("#copy").addEventListener("click", async () => {
+    const t = $("#draft");
+    try { await navigator.clipboard.writeText(t.value); } catch(e) { t.select(); document.execCommand("copy"); }
+    toast("Note copied. Nothing was sent.");
+  });
+}
+function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("on"); setTimeout(()=>t.classList.remove("on"), 1800); }
+
+function show(name){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("on"));
+  $("#s-" + name).classList.add("on");
+  $("#cta").style.display = name === "start" ? "block" : "none";
+  window.scrollTo(0, 0);
+}
+function route(){
+  const h = location.hash || "#start";
+  if (h.startsWith("#match/")) {
+    if (!results.length) { if (!brief.name) brief = JSON.parse(JSON.stringify(SAMPLES.ai)); runSearch(); }
+    renderDetail(decodeURIComponent(h.slice(7))); show("detail");
+  } else if (h === "#results") {
+    if (!brief.name && !brief.about) brief = JSON.parse(JSON.stringify(SAMPLES.ai));
+    runSearch(); tab = "all"; renderResults(); show("results");
+  } else { fillForm(); show("start"); }
+}
+$("#find").addEventListener("click", () => {
+  readForm();
+  if (!brief.wants.length) brief.wants = ["kol","community","project"];
+  if (!brief.name) brief.name = "Your project";
+  location.hash = "#results";
+});
+$("#backStart").addEventListener("click", () => { location.hash = "#start"; });
+$("#backResults").addEventListener("click", () => { location.hash = "#results"; });
+window.addEventListener("hashchange", route);
+
+/* Prefill the example brief so the preview opens ready to try. */
+brief = JSON.parse(JSON.stringify(SAMPLES.ai));
+route();
+</script>
+</body>
+</html>
